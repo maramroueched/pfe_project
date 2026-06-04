@@ -1,0 +1,9 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:25:6:Scheduler_SetMode	16	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:30:18:Scheduler_GetMode	4	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:35:6:Scheduler_Init	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:65:12:get_task_id_by_name	16	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:76:5:Scheduler_RegisterTask	32	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:98:13:scheduler_daemon_task	24	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:114:5:Scheduler_Start	24	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:142:5:RM_RegisterTask	24	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/scheduler.c:147:13:map_priority	16	static

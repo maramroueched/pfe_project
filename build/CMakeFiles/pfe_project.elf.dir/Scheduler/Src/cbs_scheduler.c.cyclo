@@ -1,0 +1,4 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/cbs_scheduler.c:22:6:cbs_init	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/cbs_scheduler.c:28:5:cbs_register_task	4
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/cbs_scheduler.c:58:5:cbs_start	3
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/cbs_scheduler.c:74:6:cbs_periodic_update	11

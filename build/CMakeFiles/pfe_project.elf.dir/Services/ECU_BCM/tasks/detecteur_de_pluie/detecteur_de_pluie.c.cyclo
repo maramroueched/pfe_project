@@ -1,0 +1,4 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/detecteur_de_pluie.c:18:12:detecteur_de_pluie_init	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/detecteur_de_pluie.c:28:12:detecteur_de_pluie_start	3
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/detecteur_de_pluie.c:42:12:detecteur_de_pluie_stop	3
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/detecteur_de_pluie.c:50:6:detecteur_de_pluie_task	6

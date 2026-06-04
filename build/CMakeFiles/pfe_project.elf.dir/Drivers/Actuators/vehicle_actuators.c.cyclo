@@ -1,0 +1,11 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:10:6:vehicle_headlight_set	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:15:6:vehicle_rear_light_set	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:20:6:vehicle_interior_light_set	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:25:6:vehicle_indicator_left_set	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:30:6:vehicle_indicator_right_set	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:35:6:vehicle_buzzer_set	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:40:6:vehicle_door_relay_set	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:45:16:vehicle_rain_wiper_set_angle	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:50:16:vehicle_rain_wiper_move_min	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:55:16:vehicle_rain_wiper_move_max	1
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/vehicle_actuators.c:60:16:vehicle_rain_wiper_move_neutral	1

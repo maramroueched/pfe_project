@@ -1,0 +1,3 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/Src/fault.c:5:6:Fault_Init	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/Src/fault.c:18:6:Fault_Report	16	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/Src/fault.c:23:6:Fault_Clear	16	static

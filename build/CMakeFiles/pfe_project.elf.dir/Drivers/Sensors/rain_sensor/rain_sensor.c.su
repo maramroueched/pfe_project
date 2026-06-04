@@ -1,0 +1,4 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/rain_sensor/rain_sensor.c:28:22:rain_sensor_init	4	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/rain_sensor/rain_sensor.c:46:14:rain_sensor_read	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/rain_sensor/rain_sensor.c:60:6:rain_sensor_is_raining	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/rain_sensor/rain_sensor.c:69:22:rain_sensor_deinit	4	static

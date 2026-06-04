@@ -1,0 +1,4 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/headlight_controller/headlight_controller.c:17:12:headlight_controller_init	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/headlight_controller/headlight_controller.c:28:12:headlight_controller_start	48	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/headlight_controller/headlight_controller.c:44:12:headlight_controller_stop	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/headlight_controller/headlight_controller.c:58:6:BCM_Task_HeadlightController	24	static

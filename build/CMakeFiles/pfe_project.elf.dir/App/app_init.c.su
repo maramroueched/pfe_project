@@ -1,0 +1,4 @@
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/App/app_init.c:19:6:App_Init	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/App/app_init.c:47:6:App_Start	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/App/app_init.c:60:6:App_EnterSleep	8	static
+C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/App/app_init.c:67:6:App_Shutdown	8	static
