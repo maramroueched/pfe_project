@@ -1,5 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/edf_scheduler.c:20:6:edf_init	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/edf_scheduler.c:26:5:edf_register_task	24	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/edf_scheduler.c:41:5:edf_start	16	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/edf_scheduler.c:54:12:compare_edf	40	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/edf_scheduler.c:66:6:edf_periodic_update	280	static

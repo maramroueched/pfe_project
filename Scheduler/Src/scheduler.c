@@ -19,8 +19,21 @@ void cbs_init(void);
 int cbs_register_task(TaskHandle_t handle, uint32_t period_ms, uint32_t wcet_us);
 int cbs_start(void);
 void cbs_periodic_update(void);
+void cbs_note_running(TaskHandle_t handle);
 
 static scheduler_mode_t current_mode = SCHEDULER_MODE_RM;
+
+/* FreeRTOS tick hook (configUSE_TICK_HOOK=1). Runs inside the SysTick ISR while
+ * pxCurrentTCB still points to the task that was interrupted — i.e. the task
+ * that actually consumed this tick of CPU. CBS samples it here so it can charge
+ * the right server's budget (the daemon runs at the highest priority and would
+ * otherwise always sample itself). Keep this minimal: ISR context, no logging. */
+void vApplicationTickHook(void)
+{
+    if (current_mode == SCHEDULER_MODE_CBS) {
+        cbs_note_running(xTaskGetCurrentTaskHandle());
+    }
+}
 
 void Scheduler_SetMode(scheduler_mode_t mode)
 {
@@ -70,6 +83,17 @@ static int get_task_id_by_name(const char *name)
     if (strcmp(name, LIGHTING_TASK_NAME) == 0)        return TASK_LIGHTING;
     if (strcmp(name, INDICATOR_TASK_NAME) == 0)       return TASK_INDICATOR;
     if (strcmp(name, HORN_TASK_NAME) == 0)            return TASK_HORN;
+    /* ACM */
+    if (strcmp(name, ACM_SENSORS_TASK_NAME) == 0)     return TASK_ACM_SENSORS;
+    if (strcmp(name, ACM_DECISION_TASK_NAME) == 0)    return TASK_ACM_DECISION;
+    if (strcmp(name, ACM_ACTUATORS_TASK_NAME) == 0)   return TASK_ACM_ACTUATORS;
+    if (strcmp(name, ACM_SAFETY_TASK_NAME) == 0)      return TASK_ACM_SAFETY;
+    /* SEAT */
+    if (strcmp(name, SEAT_JOYSTICK_TASK_NAME) == 0)   return TASK_SEAT_JOYSTICK;
+    if (strcmp(name, SEAT_PROFILES_TASK_NAME) == 0)   return TASK_SEAT_PROFILES;
+    if (strcmp(name, SEAT_VCAN_RX_TASK_NAME) == 0)    return TASK_SEAT_VCAN_RX;
+    /* CAN board-level service */
+    if (strcmp(name, TASK_CAN_READER_NAME) == 0)      return TASK_CAN_READER;
     return -1;
 }
 

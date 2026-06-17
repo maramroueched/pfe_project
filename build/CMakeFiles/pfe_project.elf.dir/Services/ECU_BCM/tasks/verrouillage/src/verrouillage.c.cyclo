@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/verrouillage/src/verrouillage.c:10:12:verrouillage_init	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/verrouillage/src/verrouillage.c:15:12:verrouillage_start	3
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/verrouillage/src/verrouillage.c:35:12:verrouillage_stop	3
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/verrouillage/src/verrouillage.c:49:6:BCM_Task_DoorLockController	4

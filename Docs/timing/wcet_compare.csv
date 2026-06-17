@@ -1,0 +1,15 @@
+service,RM_wcet_min_us,RM_wcet_avg_us,RM_wcet_max_us,RM_deadline_miss,EDF_wcet_min_us,EDF_wcet_avg_us,EDF_wcet_max_us,EDF_deadline_miss,CBS_wcet_min_us,CBS_wcet_avg_us,CBS_wcet_max_us,CBS_deadline_miss
+Detecteur_Pluie,73,74,88,0,73,405,7878,0,73,75,88,0
+BCM_DoorLock,61,62,76,0,61,114,765,0,61,61,69,0
+BCM_Headlight,4,18,703,0,4,89,1966,0,4,17,628,0
+BCM_Lighting,10,10,41,0,4,45,807,0,10,23,666,0
+BCM_Indicator,17,131,151,0,16,275,1080,0,16,143,412,0
+BCM_Horn,67,69,129,0,67,103,671,0,67,67,82,0
+ACM_Sensors,2239,3666,5945,0,4367,6066,11894,0,2462,4022,6341,0
+ACM_Decision,209,223,1243,0,209,302,3060,0,208,224,1485,0
+ACM_Actuators,89,95,2019,0,89,133,5969,0,89,131,7664,0
+ACM_Safety,62,64,124,0,62,126,1051,0,62,65,272,0
+SEAT_Joystick,55,97,1493,0,55,297,8339,0,55,104,1993,0
+SEAT_Profiles,8,8,9,0,8,8,22,0,8,8,23,0
+SEAT_VCAN_RX,4,9,497,0,4,22,1160,0,4,36,2962,0
+SVC_CAN_Reader,0,0,0,0,0,0,0,0,0,0,0,0

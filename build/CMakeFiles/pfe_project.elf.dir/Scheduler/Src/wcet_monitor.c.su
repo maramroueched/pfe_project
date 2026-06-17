@@ -1,7 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/wcet_monitor.c:19:20:dwt_enable_cycle_counter	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/wcet_monitor.c:28:6:wcet_monitor_init	16	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/wcet_monitor.c:44:6:wcet_monitor_register_task_period	16	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/wcet_monitor.c:51:6:wcet_monitor_start	24	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/wcet_monitor.c:59:6:wcet_monitor_stop	40	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/wcet_monitor.c:91:13:wcet_report_task	160	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/wcet_monitor.c:136:6:wcet_monitor_start_reporting	16	static

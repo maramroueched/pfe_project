@@ -10,9 +10,8 @@
   * All rights reserved.
   ******************************************************************************
   */
-#include "tim.h"
-#include <stdio.h>
 #include "ecu_bcm.h"
+#include "app_log.h"
 #include "detecteur_de_pluie.h"
 #include "verrouillage.h"
 #include "headlight_controller.h"
@@ -21,19 +20,7 @@
 #include "horn_controller.h"
 #include "rain_wiper.h"
 
-/* Private types -------------------------------------------------------------*/
-/**
- * @brief BCM context structure
- */
-typedef struct {
-    TIM_HandleTypeDef *wiper_timer;
-} bcm_context_t;
-
 /* Private variables ---------------------------------------------------------*/
-static bcm_context_t bcm_ctx = {
-    .wiper_timer = NULL
-};
-
 static bcm_status_t bcm_status = {
     .state = BCM_STATE_IDLE,
     .rain_status = RAIN_NOT_DETECTED,
@@ -43,7 +30,6 @@ static bcm_status_t bcm_status = {
 };
 
 /* Private function prototypes -----------------------------------------------*/
-static HAL_StatusTypeDef bcm_hardware_init(void);
 static void bcm_refresh_status(void);
 
 /* Exported functions --------------------------------------------------------*/
@@ -55,74 +41,66 @@ static void bcm_refresh_status(void);
  */
 osStatus_t ecu_bcm_init(void)
 {
-    printf("[BCM] init start\r\n");
-
-    bcm_ctx.wiper_timer = &htim3;
-
-    if (bcm_hardware_init() != HAL_OK) {
-        bcm_status.state = BCM_STATE_ERROR;
-        bcm_status.error_counter++;
-        return osError;
-    }
+    LOG_DEBUG("[BCM] init start\r\n");
 
     if (rain_wiper_init() != WIPER_OK) {
-        printf("[BCM] init error: rain_wiper_init failed\r\n");
+        LOG_DEBUG("[BCM] init error: rain_wiper_init failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] rain_wiper_init ok\r\n");
+    LOG_DEBUG("[BCM] rain_wiper_init ok\r\n");
 
     if (rain_sensor_init() != RAIN_SENSOR_OK) {
-        printf("[BCM] init error: rain_sensor_init failed\r\n");
+        LOG_DEBUG("[BCM] init error: rain_sensor_init failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] rain_sensor_init ok\r\n");
+    LOG_DEBUG("[BCM] rain_sensor_init ok\r\n");
 
     if (detecteur_de_pluie_init() != osOK) {
-        printf("[BCM] init error: detecteur_de_pluie_init failed\r\n");
+        LOG_DEBUG("[BCM] init error: detecteur_de_pluie_init failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] detecteur_de_pluie_init ok\r\n");
+    LOG_DEBUG("[BCM] detecteur_de_pluie_init ok\r\n");
 
     if (verrouillage_init() != osOK) {
     bcm_status.state = BCM_STATE_ERROR;
     bcm_status.error_counter++;
     return osError;
 }
-    printf("[BCM] verrouillage_init ok\r\n");
+    LOG_DEBUG("[BCM] verrouillage_init ok\r\n");
 
     if (headlight_controller_init() != osOK) {
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] headlight_controller_init ok\r\n");
+    LOG_DEBUG("[BCM] headlight_controller_init ok\r\n");
 
     if (lighting_controller_init() != osOK) {
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] lighting_controller_init ok\r\n");
+    LOG_DEBUG("[BCM] lighting_controller_init ok\r\n");
 
     if (indicator_controller_init() != osOK) {
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] indicator_controller_init ok\r\n");
+    LOG_DEBUG("[BCM] indicator_controller_init ok\r\n");
 
     if (horn_controller_init() != osOK) {
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] horn_controller_init ok\r\n");
+    LOG_DEBUG("[BCM] horn_controller_init ok\r\n");
 
     bcm_status.state = BCM_STATE_IDLE;
     bcm_refresh_status();
@@ -141,52 +119,52 @@ osStatus_t ecu_bcm_start_tasks(void)
     }
 
     if (detecteur_de_pluie_start() != osOK) {
-        printf("[BCM] start error: detecteur_de_pluie_start failed\r\n");
+        LOG_DEBUG("[BCM] start error: detecteur_de_pluie_start failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] detecteur_de_pluie_start ok\r\n");
+    LOG_DEBUG("[BCM] detecteur_de_pluie_start ok\r\n");
 
     if (verrouillage_start() != osOK) {
-        printf("[BCM] start error: verrouillage_start failed\r\n");
+        LOG_DEBUG("[BCM] start error: verrouillage_start failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] verrouillage_start ok\r\n");
+    LOG_DEBUG("[BCM] verrouillage_start ok\r\n");
 
     if (headlight_controller_start() != osOK) {
-        printf("[BCM] start error: headlight_controller_start failed\r\n");
+        LOG_DEBUG("[BCM] start error: headlight_controller_start failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] headlight_controller_start ok\r\n");
+    LOG_DEBUG("[BCM] headlight_controller_start ok\r\n");
 
     if (lighting_controller_start() != osOK) {
-        printf("[BCM] start error: lighting_controller_start failed\r\n");
+        LOG_DEBUG("[BCM] start error: lighting_controller_start failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] lighting_controller_start ok\r\n");
+    LOG_DEBUG("[BCM] lighting_controller_start ok\r\n");
 
     if (indicator_controller_start() != osOK) {
-        printf("[BCM] start error: indicator_controller_start failed\r\n");
+        LOG_DEBUG("[BCM] start error: indicator_controller_start failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] indicator_controller_start ok\r\n");
+    LOG_DEBUG("[BCM] indicator_controller_start ok\r\n");
 
     if (horn_controller_start() != osOK) {
-        printf("[BCM] start error: horn_controller_start failed\r\n");
+        LOG_DEBUG("[BCM] start error: horn_controller_start failed\r\n");
         bcm_status.state = BCM_STATE_ERROR;
         bcm_status.error_counter++;
         return osError;
     }
-    printf("[BCM] horn_controller_start ok\r\n");
+    LOG_DEBUG("[BCM] horn_controller_start ok\r\n");
 
     bcm_status.state = BCM_STATE_RUNNING;
     return osOK;
@@ -267,18 +245,7 @@ rain_state_t ecu_bcm_get_rain_status(void)
 
 /* Private functions ---------------------------------------------------------*/
 
-/**
- * @brief Initialize BCM hardware (sensors and actuators)
- * @retval HAL_OK if successful
- */
-static HAL_StatusTypeDef bcm_hardware_init(void)
-{
-    if (bcm_ctx.wiper_timer == NULL) {
-        return HAL_ERROR;
-    }
 
-    return HAL_OK;
-}
 
 /**
  * @brief Refresh BCM status from live hardware

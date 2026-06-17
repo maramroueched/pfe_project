@@ -1,5 +1,0 @@
-../Drivers/Sensors/rain_sensor/rain_sensor.c:31:19:rain_sensor_init	8	static
-../Drivers/Sensors/rain_sensor/rain_sensor.c:47:14:rain_sensor_read	16	static
-../Drivers/Sensors/rain_sensor/rain_sensor.c:69:6:rain_sensor_is_raining	8	static
-../Drivers/Sensors/rain_sensor/rain_sensor.c:78:19:rain_sensor_deinit	4	static
-../Drivers/Sensors/rain_sensor/rain_sensor.c:90:13:rain_sensor_gpio_init	32	static

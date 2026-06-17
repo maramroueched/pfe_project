@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/rm_scheduler.c:19:6:rm_init	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/rm_scheduler.c:24:5:rm_register_task	24	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/rm_scheduler.c:34:12:compare_period	24	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Scheduler/Src/rm_scheduler.c:44:5:rm_start	272	static

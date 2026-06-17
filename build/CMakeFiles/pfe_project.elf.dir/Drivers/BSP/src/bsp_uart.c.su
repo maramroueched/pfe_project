@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_uart.c:5:5:BSP_UART_Init	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_uart.c:11:5:BSP_UART_Send	24	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_uart.c:17:5:BSP_UART_Receive	24	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_uart.c:23:5:BSP_UART_Send_DMA	16	static

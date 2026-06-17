@@ -23,7 +23,7 @@
 #include <string.h>
 
 /* Pull in the CRC function declaration */
-#include "../Protocol/frame.h"
+#include "../Protocol/Inc/frame.h"
 
 /* -------------------------------------------------------------------------
  * Stubs required when building for host (BSP/UART not available)

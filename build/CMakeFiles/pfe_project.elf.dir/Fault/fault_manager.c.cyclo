@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/fault_manager.c:22:6:fault_manager_init	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/fault_manager.c:30:5:fault_report	6
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/fault_manager.c:50:6:fault_clear	5
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/fault_manager.c:67:15:fault_get_health	1

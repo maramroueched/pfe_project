@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/lighting_controller/src/lighting_controller.c:12:12:lighting_controller_init	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/lighting_controller/src/lighting_controller.c:20:12:lighting_controller_start	3
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/lighting_controller/src/lighting_controller.c:40:12:lighting_controller_stop	3
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/lighting_controller/src/lighting_controller.c:54:6:BCM_Task_LightingController	3

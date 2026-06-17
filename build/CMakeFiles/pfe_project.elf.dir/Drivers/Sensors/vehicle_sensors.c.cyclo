@@ -1,7 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/vehicle_sensors.c:4:9:vehicle_door_sensor_is_active	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/vehicle_sensors.c:9:9:vehicle_rain_sensor_is_raining	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/vehicle_sensors.c:14:9:vehicle_headlight_button_is_pressed	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/vehicle_sensors.c:19:9:vehicle_lighting_button_is_pressed	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/vehicle_sensors.c:24:9:vehicle_indicator_left_button_is_pressed	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/vehicle_sensors.c:29:9:vehicle_indicator_right_button_is_pressed	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Sensors/vehicle_sensors.c:34:9:vehicle_horn_button_is_pressed	1

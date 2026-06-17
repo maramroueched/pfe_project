@@ -1,2 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/Src/safe_state.c:5:6:SafeState_EnterDegraded	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Fault/Src/safe_state.c:11:6:SafeState_EnterShutdown	8	static,ignoring_inline_asm

@@ -7,21 +7,14 @@
 #include "fault_codes.h"
 #include "vehicle_sensors.h"
 #include "vehicle_actuators.h"
-#include "tim.h"
-#include "../../../../DataBus/Inc/databus.h"
+#include "databus.h"
 
 static osThreadId_t task_id = NULL;
-static bool last_rain_state = false;
-static uint32_t rain_stuck_count = 0;
-static uint8_t rain_fault_reported = 0;
 static uint8_t wiper_sweep_high = 0;
 
 osStatus_t detecteur_de_pluie_init(void)
 {
     /* initialisations spécifiques si besoin */
-    last_rain_state = false;
-    rain_stuck_count = 0;
-    rain_fault_reported = 0;
     wiper_sweep_high = 0;
     return osOK;
 }
@@ -63,18 +56,13 @@ void detecteur_de_pluie_task(void *argument)
         sv.u8 = (uint8_t)raining;
         DataBus_Write(SIGNAL_BCM_RAIN_DETECTED, &sv);
 
-
-        if (raining == last_rain_state) {
-            rain_stuck_count++;
-            if ((rain_stuck_count >= 200u) && (rain_fault_reported == 0u)) {
-                Fault_Report(FAULT_RAIN_SENSOR_STUCK, FAULT_SEVERITY_WARNING);
-                rain_fault_reported = 1u;
-            }
-        } else {
-            rain_stuck_count = 0u;
-            rain_fault_reported = 0u;
-            last_rain_state = raining;
-        }
+        /* NOTE: the previous "sensor stuck" detection counted consecutive rainy
+         * cycles and raised FAULT_RAIN_SENSOR_STUCK after ~200 s — which fired a
+         * FALSE fault during any prolonged real rain. With only the digital
+         * (boolean) MH-RD output exposed, a frozen sensor is indistinguishable
+         * from sustained rain, so the check was unsound and has been removed.
+         * A correct stuck-detection needs the analog raw level (not exposed by
+         * this digital sensor); add a raw getter to rain_sensor before re-adding. */
 
         if (raining) {
             if (wiper_sweep_high == 0u) {

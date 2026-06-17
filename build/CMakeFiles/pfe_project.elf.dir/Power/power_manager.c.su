@@ -1,6 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Power/power_manager.c:11:6:Power_Init	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Power/power_manager.c:16:6:power_manager_init	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Power/power_manager.c:22:6:power_request_on	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Power/power_manager.c:29:6:power_request_sleep	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Power/power_manager.c:36:6:power_request_off	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Power/power_manager.c:43:15:power_get_state	4	static

@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/horn_controller/horn_controller.c:9:12:horn_controller_init	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/horn_controller/horn_controller.c:15:12:horn_controller_start	48	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/horn_controller/horn_controller.c:31:12:horn_controller_stop	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/horn_controller/horn_controller.c:45:6:BCM_Task_HornController	16	static

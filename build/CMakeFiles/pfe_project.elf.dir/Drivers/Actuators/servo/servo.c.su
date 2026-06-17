@@ -1,8 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:8:19:servo_init	16	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:24:19:servo_set_angle	16	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:44:10:servo_get_angle	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:49:19:servo_move_min	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:54:19:servo_move_max	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:59:19:servo_move_neutral	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:64:15:servo_get_state	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/servo/servo.c:69:19:servo_deinit	4	static

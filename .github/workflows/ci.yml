@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  firmware:
+    name: Cross-compile firmware (arm-none-eabi)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM GCC, CMake, Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi cmake ninja-build
+
+      - name: Configure
+        # toolchain.cmake auto-falls back to the arm-none-eabi-* found on PATH
+        # when the bundled STM32CubeIDE path is absent (as on CI).
+        run: cmake -G Ninja -B build -S .
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Show firmware size
+        run: arm-none-eabi-size build/pfe_project.elf
+
+      - name: Archive ELF/HEX/BIN
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            build/pfe_project.elf
+            build/pfe_project.hex
+            build/pfe_project.bin
+          if-no-files-found: ignore
+
+  unit-tests:
+    name: Host unit tests (CTest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build
+
+      - name: Configure tests
+        run: cmake -G Ninja -B build_tests -S Tests
+
+      - name: Build tests
+        run: cmake --build build_tests
+
+      - name: Run tests
+        run: ctest --test-dir build_tests --output-on-failure

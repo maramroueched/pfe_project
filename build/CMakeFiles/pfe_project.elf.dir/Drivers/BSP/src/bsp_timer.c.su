@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_timer.c:3:6:BSP_TIM3_Init	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_timer.c:8:6:BSP_TIM3_StartPWM	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_timer.c:15:6:BSP_Servo_SetPulse	16	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/BSP/Src/bsp_timer.c:20:6:BSP_Servo_SetAngle	24	static

@@ -1,10 +1,11 @@
-#include "main.h"
+/* No "main.h": BCM SWC uses BSP/driver wrappers, not the STM32 HAL. */
+#include "cmsis_os2.h"
 #include "lighting_controller.h"
 #include "task_priorities.h"
 #include "scheduler.h"
 #include "vehicle_actuators.h"
 #include "vehicle_sensors.h"
-#include "../../../../DataBus/Inc/databus.h"
+#include "databus.h"
 static osThreadId_t lighting_task_id = NULL;
 static uint8_t last_pressed = 0;
 static uint8_t lighting_on = 0;

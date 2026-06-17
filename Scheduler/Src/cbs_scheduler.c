@@ -19,6 +19,18 @@ static cbs_server_t cbs_servers[MAX_SCHED_TASKS];
 static int cbs_server_count = 0;
 static uint8_t cbs_running = 0;
 
+/* Task that was running when the most recent SysTick fired. Sampled from
+ * vApplicationTickHook() (ISR context, BEFORE the context switch to the
+ * Sched_Daemon), so it identifies the real application task that consumed the
+ * last tick of CPU — NOT the high-priority daemon. Charging this handle is what
+ * makes CBS budget accounting actually work. */
+static volatile TaskHandle_t cbs_running_at_tick = NULL;
+
+void cbs_note_running(TaskHandle_t handle)
+{
+    cbs_running_at_tick = handle;
+}
+
 void cbs_init(void)
 {
     cbs_server_count = 0;
@@ -94,8 +106,11 @@ void cbs_periodic_update(void)
         }
     }
 
-    /* 2) Decrement budget of the currently executing task */
-    TaskHandle_t running_task = xTaskGetCurrentTaskHandle();
+    /* 2) Decrement budget of the task that actually consumed the last tick.
+     * Sampled in the tick hook before the switch to this daemon (see
+     * cbs_running_at_tick) — using xTaskGetCurrentTaskHandle() here would always
+     * return the daemon itself and never charge any application task. */
+    TaskHandle_t running_task = cbs_running_at_tick;
     if (running_task != NULL) {
         for (int i = 0; i < cbs_server_count; i++) {
             if (cbs_servers[i].handle == running_task && !cbs_servers[i].throttled) {

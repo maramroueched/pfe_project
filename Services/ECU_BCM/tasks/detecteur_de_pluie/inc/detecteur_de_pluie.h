@@ -1,7 +1,6 @@
 #ifndef DETECTEUR_DE_PLUIE_H
 #define DETECTEUR_DE_PLUIE_H
 
-#include "stm32f4xx_hal.h"
 #include "cmsis_os2.h"
 
 /* API */

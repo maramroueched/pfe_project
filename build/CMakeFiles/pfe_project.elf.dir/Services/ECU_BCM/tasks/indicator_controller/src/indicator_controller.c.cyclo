@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/indicator_controller/src/indicator_controller.c:14:12:indicator_controller_init	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/indicator_controller/src/indicator_controller.c:27:12:indicator_controller_start	3
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/indicator_controller/src/indicator_controller.c:47:12:indicator_controller_stop	3
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/indicator_controller/src/indicator_controller.c:61:6:BCM_Task_IndicatorController	14

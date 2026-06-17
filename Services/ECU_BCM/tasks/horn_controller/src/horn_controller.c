@@ -1,10 +1,11 @@
-#include "main.h"
+/* No "main.h": BCM SWC uses BSP/driver wrappers, not the STM32 HAL. */
+#include "cmsis_os2.h"
 #include "horn_controller.h"
 #include "task_priorities.h"
 #include "scheduler.h"
 #include "vehicle_actuators.h"
 #include "vehicle_sensors.h"
-#include "../../../../DataBus/Inc/databus.h"
+#include "databus.h"
 static osThreadId_t horn_task_id = NULL;
 
 osStatus_t horn_controller_init(void)

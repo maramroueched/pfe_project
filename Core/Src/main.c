@@ -10,6 +10,7 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "adc.h"
+#include "dma.h"
 #include "i2c.h"
 #include "tim.h"
 #include "usart.h"
@@ -17,6 +18,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
 #include "../../App/Inc/app_init.h"
 /* USER CODE END Includes */
 
@@ -82,11 +84,14 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_TIM3_Init();
   MX_USART2_UART_Init();
   MX_ADC1_Init();
-  MX_I2C1_Init();
+  // DEFERRED: I2C1 init moved to task runtime to avoid kernel deadlock
+  // MX_I2C1_Init();
   MX_I2C2_Init();
+  MX_ADC2_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -94,15 +99,13 @@ int main(void)
   /* Init scheduler */
   osKernelInitialize();
 
-  App_Init();
-
   /* Call init function for freertos objects (in cmsis_os2.c) */
   MX_FREERTOS_Init();
 
   /* Start scheduler */
+  printf("[MAIN] About to call osKernelStart()...\r\n");
   osKernelStart();
-
-  /* We should never get here as control is now taken by the scheduler */
+  printf("[MAIN] ERROR: osKernelStart() returned! This should never happen!\r\n");
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */

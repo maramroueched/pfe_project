@@ -28,3 +28,8 @@ void BSP_Servo_SetAngle(uint16_t angle)
     pulse = 1000U + ((angle * 1000U) / 180U);
     BSP_Servo_SetPulse(pulse);
 }
+
+uint32_t BSP_Timer_GetMs(void)
+{
+    return HAL_GetTick();
+}

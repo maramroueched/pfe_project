@@ -47,11 +47,11 @@ void MX_GPIO_Init(void)
   __HAL_RCC_GPIOD_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(Airbag_GPIO_Port, Airbag_Pin, GPIO_PIN_RESET);
-
+  HAL_GPIO_WritePin(Airbag_GPIO_Port, Airbag_Pin, GPIO_PIN_SET);    // relais ouvert au repos (ACTIVE LOW)
+  
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(Pr_tensionneur_GPIO_Port, Pr_tensionneur_Pin, GPIO_PIN_SET);
-
+  HAL_GPIO_WritePin(Pr_tensionneur_GPIO_Port, Pr_tensionneur_Pin, GPIO_PIN_RESET); // relais ouvert au repos (ACTIVE HIGH)
+  
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, Led_Phare_Pin|led_feux_arri_re_Pin|LED_clignotant_gauche_Pin|LED_clignotant_droit_Pin
                           |LED_int_rieur_Pin|Buzzer_Pin|Relais_porte_Pin, GPIO_PIN_RESET);

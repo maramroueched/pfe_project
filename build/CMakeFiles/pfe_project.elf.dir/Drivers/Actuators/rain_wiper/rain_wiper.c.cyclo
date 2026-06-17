@@ -1,8 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:16:16:rain_wiper_init	2
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:30:16:rain_wiper_set_angle	4
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:50:10:rain_wiper_get_angle	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:55:16:rain_wiper_move_min	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:60:16:rain_wiper_move_max	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:65:16:rain_wiper_move_neutral	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:70:20:rain_wiper_get_state	1
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Drivers/Actuators/rain_wiper/rain_wiper.c:75:16:rain_wiper_deinit	1

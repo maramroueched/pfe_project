@@ -1,7 +1,6 @@
 #ifndef VERROUILLAGE_H
 #define VERROUILLAGE_H
 
-#include "stm32f4xx_hal.h"
 #include "cmsis_os2.h"
 
 osStatus_t verrouillage_init(void);

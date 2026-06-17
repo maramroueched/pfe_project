@@ -1,0 +1,33 @@
+# Build output directories
+/Debug/
+/Release/
+/build/
+/build_*/
+
+# CMake / Ninja
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Compiler artifacts
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.lst
+*.map
+*.su
+*.cyclo
+*.d
+*.a
+
+# Host test binaries
+*.exe
+Tests/unit_tests
+
+# Editor / IDE
+.vscode/

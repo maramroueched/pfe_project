@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 
+# Include STM32 toolchain before project definition
+include(${CMAKE_CURRENT_LIST_DIR}/toolchain.cmake)
+
 project(pfe_project LANGUAGES C ASM)
 
 set(CMAKE_C_STANDARD 11)
@@ -55,9 +58,18 @@ include_directories(
     Power/Inc
     DataBus/Inc
     Services/ECU_ACM/inc
-    Services/ECU_ACM/inc
+    Services/ECU_ACM/tasks/acm_sensors/inc
+    Services/ECU_ACM/tasks/acm_decision/inc
+    Services/ECU_ACM/tasks/acm_actuators/inc
+    Services/ECU_ACM/tasks/acm_safety/inc
+
     Services/ECU_SEAT/inc
+    Services/ECU_SEAT/tasks/seat_joystick/inc
+    Services/ECU_SEAT/tasks/seat_profiles/inc
+    Services/ECU_SEAT/tasks/seat_vcan_rx/inc
     Protocol/Inc
+    Drivers/Communication
+    Services/svc_can_reader
 )
 
 # Scheduler sources
@@ -67,11 +79,13 @@ set(SCHEDULER_SOURCES
     Scheduler/Src/edf_scheduler.c
     Scheduler/Src/cbs_scheduler.c
     Scheduler/Src/wcet_monitor.c
+    Scheduler/Src/stress_load.c
 )
 
 # Core source files
 set(CORE_SOURCES
     Core/Src/main.c
+    Core/Src/dma.c
     Core/Src/freertos.c
     Core/Src/gpio.c
     Core/Src/tim.c
@@ -84,10 +98,12 @@ set(CORE_SOURCES
     Core/Src/sysmem.c
     Core/Src/usart.c
     Core/Src/system_stm32f4xx.c
-    App/Src/App_init.c
+    App/Src/app_init.c
     App/Src/app_error.c
+    App/Src/app_vehicle_profile.c
     Power/Src/power_manager.c
     Power/Src/power_sequences.c
+    Power/Src/watchdog.c
     DataBus/Src/databus.c
     Protocol/Src/protocol_uart.c
     Protocol/Src/crc16.c
@@ -148,8 +164,12 @@ set(DRIVER_SOURCES
     Drivers/Actuators/rain_wiper/rain_wiper.c
     Drivers/Actuators/vehicle_actuators.c
     Drivers/BSP/Src/bsp_gpio.c
+    Drivers/BSP/Src/bsp_iwdg.c
     Drivers/BSP/Src/bsp_timer.c
     Drivers/BSP/Src/bsp_uart.c
+    Drivers/BSP/Src/bsp_can.c
+    Drivers/BSP/Src/ssd1306.c
+    Drivers/Communication/can_gateway.c
 )
 
 # Fault manager sources
@@ -157,6 +177,7 @@ set(FAULT_SOURCES
     Fault/Src/fault_manager.c
     Fault/Src/fault.c
     Fault/Src/safe_state.c
+    Fault/Src/fim.c
 )
 
 # ECU module sources
@@ -168,6 +189,20 @@ set(ECU_SOURCES
     Services/ECU_BCM/tasks/lighting_controller/src/lighting_controller.c
     Services/ECU_BCM/tasks/indicator_controller/src/indicator_controller.c
     Services/ECU_BCM/tasks/horn_controller/src/horn_controller.c
+    # ACM
+    Services/ECU_ACM/src/ecu_acm.c
+    Services/ECU_ACM/tasks/acm_sensors/src/acm_sensors.c
+    Services/ECU_ACM/tasks/acm_decision/src/acm_decision.c
+    Services/ECU_ACM/tasks/acm_actuators/src/acm_actuators.c
+    Services/ECU_ACM/tasks/acm_safety/src/acm_safety.c
+    # SEAT
+    Services/ECU_SEAT/src/ecu_seat.c
+    Services/ECU_SEAT/tasks/seat_joystick/src/seat_joystick.c
+    Services/ECU_SEAT/tasks/seat_profiles/src/seat_profiles.c
+    Services/ECU_SEAT/tasks/seat_vcan_rx/src/seat_vcan_rx.c
+
+    # CAN board-level service
+    Services/svc_can_reader/svc_can_reader.c
 )
 
 # Combine all sources
@@ -189,10 +224,13 @@ target_compile_options(pfe_project.elf PRIVATE
     -g3
     -O0
     -Wall
+    -Wextra
+    -Wshadow
     -ffunction-sections
     -fdata-sections
     -fstack-usage
-    -fcyclomatic-complexity
+    # NOTE: -fcyclomatic-complexity removed — it is an STM32CubeIDE-only analysis
+    # flag that mainline arm-none-eabi-gcc (e.g. in CI) rejects.
 )
 
 target_link_options(pfe_project.elf PRIVATE
@@ -200,6 +238,7 @@ target_link_options(pfe_project.elf PRIVATE
     -T${CMAKE_SOURCE_DIR}/STM32F407VGTX_FLASH.ld
     -Wl,--gc-sections
     -Wl,-Map=${CMAKE_BINARY_DIR}/pfe_project.map
+    -u _printf_float
     --specs=nano.specs
     --specs=nosys.specs
 )

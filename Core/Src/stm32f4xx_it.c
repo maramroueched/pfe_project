@@ -22,6 +22,8 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
+#include "bsp_uart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -55,6 +57,7 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
+extern DMA_HandleTypeDef hdma_adc1;
 extern UART_HandleTypeDef huart2;
 extern TIM_HandleTypeDef htim1;
 
@@ -86,7 +89,19 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
-
+  {
+    /* DIAGNOSTIC: report the faulting instruction address. psp[6] = stacked PC,
+     * psp[5] = stacked LR (valid when the fault occurred in thread mode). */
+    uint32_t *psp;
+    __asm volatile ("mrs %0, psp" : "=r" (psp));
+    char b[96];
+    int n = snprintf(b, sizeof(b),
+                     "\r\n[HARDFAULT] stacked PC=0x%08lX LR=0x%08lX (via PSP)\r\n",
+                     (unsigned long)psp[6], (unsigned long)psp[5]);
+    if (n > 0) {
+      BSP_UART_Send((const uint8_t *)b, (uint16_t)n, 200);
+    }
+  }
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {
@@ -186,6 +201,20 @@ void USART2_IRQHandler(void)
   /* USER CODE BEGIN USART2_IRQn 1 */
 
   /* USER CODE END USART2_IRQn 1 */
+}
+
+/**
+  * @brief This function handles DMA2 stream0 global interrupt.
+  */
+void DMA2_Stream0_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA2_Stream0_IRQn 0 */
+
+  /* USER CODE END DMA2_Stream0_IRQn 0 */
+  HAL_DMA_IRQHandler(&hdma_adc1);
+  /* USER CODE BEGIN DMA2_Stream0_IRQn 1 */
+
+  /* USER CODE END DMA2_Stream0_IRQn 1 */
 }
 
 /* USER CODE BEGIN 1 */

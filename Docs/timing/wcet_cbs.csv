@@ -1,0 +1,16 @@
+# scheduler=CBS uptime_ms=5000
+name,period_ms,wcet_min_us,wcet_avg_us,wcet_max_us,runs,deadline_miss
+Detecteur_Pluie,1000,73,75,88,50,0
+BCM_DoorLock,100,61,61,69,50,0
+BCM_Headlight,50,4,17,628,97,0
+BCM_Lighting,100,10,23,666,50,0
+BCM_Indicator,100,16,143,412,48,0
+BCM_Horn,100,67,67,82,50,0
+ACM_Sensors,20,2462,4022,6341,211,0
+ACM_Decision,20,208,224,1485,250,0
+ACM_Actuators,10,89,131,7664,422,0
+ACM_Safety,50,62,65,272,100,0
+SEAT_Joystick,50,55,104,1993,96,0
+SEAT_Profiles,100,8,8,23,50,0
+SEAT_VCAN_RX,50,4,36,2962,100,0
+SVC_CAN_Reader,50,0,0,0,0,0

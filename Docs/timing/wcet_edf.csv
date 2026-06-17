@@ -1,0 +1,16 @@
+# scheduler=EDF uptime_ms=5031
+name,period_ms,wcet_min_us,wcet_avg_us,wcet_max_us,runs,deadline_miss
+Detecteur_Pluie,1000,73,405,7878,49,0
+BCM_DoorLock,100,61,114,765,50,0
+BCM_Headlight,50,4,89,1966,86,0
+BCM_Lighting,100,4,45,807,47,0
+BCM_Indicator,100,16,275,1080,47,0
+BCM_Horn,100,67,103,671,50,0
+ACM_Sensors,20,4367,6066,11894,194,0
+ACM_Decision,20,209,302,3060,249,0
+ACM_Actuators,10,89,133,5969,490,0
+ACM_Safety,50,62,126,1051,99,0
+SEAT_Joystick,50,55,297,8339,94,0
+SEAT_Profiles,100,8,8,22,50,0
+SEAT_VCAN_RX,50,4,22,1160,98,0
+SVC_CAN_Reader,50,0,0,0,0,0

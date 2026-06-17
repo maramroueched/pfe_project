@@ -65,15 +65,23 @@ int rm_start(void)
         return -1;
     }
 
-    /* Assign priorities: shorter period -> higher priority */
+    /* Assign priorities: shorter period -> higher priority.
+     * We base priorities at osPriorityNormal (FreeRTOS native = 24) so that
+     * RM tasks are always scheduled above the idle/default infrastructure
+     * tasks (which must run at osPriorityBelowNormal = 20 or lower). */
     rm_task_t sorted[MAX_SCHED_TASKS];
     for (int i = 0; i < task_count; ++i) sorted[i] = tasks[i];
     qsort(sorted, task_count, sizeof(rm_task_t), compare_period);
 
+    /* RM base priority in FreeRTOS native units.
+     * osPriorityNormal maps to (tskIDLE_PRIORITY + 24) for CMSIS-RTOS2
+     * with configMAX_PRIORITIES = 56. */
+    const UBaseType_t RM_BASE_PRIO = (UBaseType_t)(tskIDLE_PRIORITY + 24u);
+
     /* Highest priority value assigned to shortest period task */
     for (int i = 0; i < task_count; ++i) {
-        /* Assign a priority level in the range 10 + task_count to 11 */
-        UBaseType_t prio = (UBaseType_t)(tskIDLE_PRIORITY + 10 + (task_count - i));
+        /* sorted[0] = shortest period -> highest prio = RM_BASE_PRIO + (task_count - 1) */
+        UBaseType_t prio = RM_BASE_PRIO + (UBaseType_t)(task_count - 1 - i);
         vTaskPrioritySet(sorted[i].handle, prio);
         printf("[SCHED] RM Set Task %s priority to %d\r\n", pcTaskGetName(sorted[i].handle), (int)prio);
     }

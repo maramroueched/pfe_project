@@ -1,3 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Core/Src/usart.c:31:6:MX_USART2_UART_Init	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Core/Src/usart.c:59:6:HAL_UART_MspInit	48	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Core/Src/usart.c:92:6:HAL_UART_MspDeInit	16	static

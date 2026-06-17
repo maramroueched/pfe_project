@@ -1,5 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Protocol/Src/protocol_uart.c:12:10:protocol_crc16	32	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Protocol/Src/protocol_uart.c:26:6:protocol_init	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Protocol/Src/protocol_uart.c:31:5:protocol_send	32	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Protocol/Src/protocol_uart.c:54:5:protocol_receive	40	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Protocol/Src/protocol_uart.c:77:6:protocol_send_ping	8	static

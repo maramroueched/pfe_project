@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Core/Src/main.c:60:5:main	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Core/Src/main.c:122:6:SystemClock_Config	88	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Core/Src/main.c:171:6:HAL_TIM_PeriodElapsedCallback	16	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Core/Src/main.c:189:6:Error_Handler	4	static,ignoring_inline_asm

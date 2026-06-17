@@ -28,17 +28,6 @@ extern "C" {
 #include "rain_wiper.h"
 #include "task_priorities.h"
 
-/* Defines -------------------------------------------------------------------*/
-#define BCM_TASK_STACK_SIZE     256
-#define BCM_TASK_PRIORITY       osPriorityAboveNormal
-#define BCM_TASK_PERIOD_MS      100    /* Task runs every 100ms */
-
-#define RAIN_DEBOUNCE_COUNT     3
-#define RAIN_DEBOUNCE_PERIOD_MS 50
-
-#define SERVO_MOVEMENT_STEP     5      /* Degrees per movement step */
-#define SERVO_MOVEMENT_DELAY_MS 50     /* Delay between movement steps */
-
 /* Exported types ------------------------------------------------------------*/
 /**
  * @brief BCM ECU operational states

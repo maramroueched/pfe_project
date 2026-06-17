@@ -1,5 +1,6 @@
 #include "../Inc/wcet_monitor.h"
 #include "../Inc/scheduler.h"
+#include "../../Config/task_priorities.h"   /* *_TASK_NAME macros (single source of truth) */
 #include "../../Protocol/Inc/protocol.h"
 #include "../../Protocol/Inc/opcodes.h"
 #include "../../Fault/Inc/fault_manager.h"
@@ -91,8 +92,10 @@ void wcet_monitor_stop(sched_task_id_t id)
 static void wcet_report_task(void *argument)
 {
     (void)argument;
-    uint8_t payload[128];
-    
+    /* 1 length byte + TASK_SCHED_MAX * (1 id + 4*4 metric bytes). Sized with
+     * margin so adding tasks to sched_task_id_t never overflows this buffer. */
+    uint8_t payload[1 + TASK_SCHED_MAX * 17];
+
     printf("[WCET] Report task started\r\n");
     
     for (;;) {
@@ -137,4 +140,63 @@ void wcet_monitor_start_reporting(void)
 {
     /* Background low-priority metrics reporter task */
     xTaskCreate(wcet_report_task, "WCET_Mon", 256, NULL, tskIDLE_PRIORITY + 1, NULL);
+}
+/* ---- Export CSV des métriques WCET ---- */
+/* Order MUST match sched_task_id_t in wcet_monitor.h. Names taken from the
+ * task_priorities.h macros so they stay identical to what the tasks register. */
+static const char *g_task_name[TASK_SCHED_MAX] = {
+    DETECTEUR_PLUIE_TASK_NAME,   /* TASK_DETECTEUR_PLUIE */
+    VERROUILLAGE_TASK_NAME,      /* TASK_VERROUILLAGE    */
+    HEADLIGHT_TASK_NAME,         /* TASK_HEADLIGHT       */
+    LIGHTING_TASK_NAME,          /* TASK_LIGHTING        */
+    INDICATOR_TASK_NAME,         /* TASK_INDICATOR       */
+    HORN_TASK_NAME,              /* TASK_HORN            */
+    ACM_SENSORS_TASK_NAME,       /* TASK_ACM_SENSORS     */
+    ACM_DECISION_TASK_NAME,      /* TASK_ACM_DECISION    */
+    ACM_ACTUATORS_TASK_NAME,     /* TASK_ACM_ACTUATORS   */
+    ACM_SAFETY_TASK_NAME,        /* TASK_ACM_SAFETY      */
+    SEAT_JOYSTICK_TASK_NAME,     /* TASK_SEAT_JOYSTICK   */
+    SEAT_PROFILES_TASK_NAME,     /* TASK_SEAT_PROFILES   */
+    SEAT_VCAN_RX_TASK_NAME,      /* TASK_SEAT_VCAN_RX    */
+    TASK_CAN_READER_NAME,        /* TASK_CAN_READER      */
+#if defined(ENABLE_STRESS) && ENABLE_STRESS
+    "LOAD_Fusion",               /* TASK_LOAD_FUSION     */
+    "LOAD_Vision",               /* TASK_LOAD_VISION     */
+    "LOAD_GPS",                  /* TASK_LOAD_GPS        */
+    "LOAD_AQM",                  /* TASK_LOAD_AQM        */
+#endif
+};
+
+/* Human-readable name of the active scheduling policy — printed in the CSV
+ * header so each capture (RM / EDF / CBS) is self-identifying when comparing. */
+static const char *sched_policy_name(void)
+{
+    switch (Scheduler_GetMode()) {
+    case SCHEDULER_MODE_RM:  return "RM";
+    case SCHEDULER_MODE_EDF: return "EDF";
+    case SCHEDULER_MODE_CBS: return "CBS";
+    default:                 return "UNKNOWN";
+    }
+}
+
+void Metrics_DumpCSV(void)
+{
+    /* Comment line (starts with '#') — ignored by spreadsheets, parsed by the
+     * compare script to tag this block with its policy and uptime. */
+    printf("# scheduler=%s uptime_ms=%lu\r\n",
+           sched_policy_name(),
+           (unsigned long)(xTaskGetTickCount() * portTICK_PERIOD_MS));
+    printf("name,period_ms,wcet_min_us,wcet_avg_us,wcet_max_us,runs,deadline_miss\r\n");
+    for (int i = 0; i < TASK_SCHED_MAX; i++) {
+        task_wcet_metrics_t *m = &task_metrics[i];
+        uint32_t mn = (m->wcet_min == 0xFFFFFFFFu) ? 0u : m->wcet_min;
+        printf("%s,%lu,%lu,%lu,%lu,%lu,%lu\r\n",
+               g_task_name[i] ? g_task_name[i] : "?",
+               (unsigned long)task_periods_ms[i],
+               (unsigned long)mn,
+               (unsigned long)m->wcet_avg,
+               (unsigned long)m->wcet_max,
+               (unsigned long)m->execution_count,
+               (unsigned long)m->deadline_misses);
+    }
 }

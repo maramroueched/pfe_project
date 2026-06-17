@@ -1,4 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/src/detecteur_de_pluie.c:19:12:detecteur_de_pluie_init	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/src/detecteur_de_pluie.c:29:12:detecteur_de_pluie_start	48	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/src/detecteur_de_pluie.c:47:12:detecteur_de_pluie_stop	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/tasks/detecteur_de_pluie/src/detecteur_de_pluie.c:55:6:detecteur_de_pluie_task	24	static

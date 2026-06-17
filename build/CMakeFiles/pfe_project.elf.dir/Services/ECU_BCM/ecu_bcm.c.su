@@ -1,8 +1,0 @@
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:56:12:ecu_bcm_init	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:137:12:ecu_bcm_start_tasks	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:199:12:ecu_bcm_stop	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:243:21:ecu_bcm_get_status	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:253:13:ecu_bcm_get_state	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:262:14:ecu_bcm_get_rain_status	8	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:274:26:bcm_hardware_init	4	static
-C:/Users/roich/STM32CubeIDE/workspace_1.18.0/pfe_project/Services/ECU_BCM/ecu_bcm.c:286:13:bcm_refresh_status	8	static

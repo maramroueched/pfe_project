@@ -63,12 +63,18 @@
 #define configSUPPORT_STATIC_ALLOCATION          1
 #define configSUPPORT_DYNAMIC_ALLOCATION         1
 #define configUSE_IDLE_HOOK                      0
-#define configUSE_TICK_HOOK                      0
+/* CBS budget accounting samples the interrupted task in vApplicationTickHook(). */
+#define configUSE_TICK_HOOK                      1
+/* Diagnostics: turn silent hangs into named messages.
+ * STACK_OVERFLOW=2 checks the stack pattern on every context switch;
+ * MALLOC_FAILED_HOOK fires if a task/queue allocation runs out of heap. */
+#define configCHECK_FOR_STACK_OVERFLOW           2
+#define configUSE_MALLOC_FAILED_HOOK             1
 #define configCPU_CLOCK_HZ                       ( SystemCoreClock )
 #define configTICK_RATE_HZ                       ((TickType_t)1000)
 #define configMAX_PRIORITIES                     ( 56 )
 #define configMINIMAL_STACK_SIZE                 ((uint16_t)128)
-#define configTOTAL_HEAP_SIZE                    ((size_t)15360)
+#define configTOTAL_HEAP_SIZE                    ((size_t)49152)
 #define configMAX_TASK_NAME_LEN                  ( 16 )
 #define configUSE_TRACE_FACILITY                 1
 #define configUSE_16_BIT_TICKS                   0
@@ -154,7 +160,10 @@ See http://www.FreeRTOS.org/RTOS-Cortex-M3-M4.html. */
 /* Normal assert() semantics without relying on the provision of an assert.h
 header file. */
 /* USER CODE BEGIN 1 */
-#define configASSERT( x ) if ((x) == 0) {taskDISABLE_INTERRUPTS(); for( ;; );}
+/* DIAGNOSTIC: print the failing file:line over UART before halting, instead of
+ * looping silently. Lets us see exactly which FreeRTOS check failed. */
+extern void vAssertCalled(const char *pcFile, unsigned long ulLine);
+#define configASSERT( x ) if ((x) == 0) { vAssertCalled(__FILE__, (unsigned long)__LINE__); }
 /* USER CODE END 1 */
 
 /* Definitions that map the FreeRTOS port interrupt handlers to their CMSIS

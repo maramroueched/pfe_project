@@ -9,6 +9,7 @@
 #include "button_indicator_left/button_indicator_left.h"
 #include "button_indicator_right/button_indicator_right.h"
 #include "button_horn/button_horn.h"
+#include "rain_sensor/rain_sensor.h"
 
 uint8_t vehicle_door_sensor_is_active(void);
 uint8_t vehicle_rain_sensor_is_raining(void);
