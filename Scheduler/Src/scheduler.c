@@ -3,6 +3,7 @@
 #include "../../Config/app_config.h"
 #include "../../Config/task_priorities.h"
 #include <stdio.h>
+#include "app_log.h"
 #include <string.h>
 
 /* Internal backend entry points. */
@@ -56,7 +57,7 @@ void Scheduler_Init(void)
     current_mode = SCHEDULER_MODE_RM;
 #endif
 
-    printf("[SCHED] Scheduler_Init. Mode selected: %d\r\n", (int)current_mode);
+    LOG_DEBUG("[SCHED] Scheduler_Init. Mode selected: %d\r\n", (int)current_mode);
 
     switch (current_mode) {
     case SCHEDULER_MODE_RM:
@@ -123,7 +124,7 @@ static void scheduler_daemon_task(void *argument)
 {
     (void)argument;
     TickType_t xLastWakeTime = xTaskGetTickCount();
-    printf("[SCHED] Daemon task started\r\n");
+    LOG_DEBUG("[SCHED] Daemon task started\r\n");
     
     for (;;) {
         if (current_mode == SCHEDULER_MODE_EDF) {

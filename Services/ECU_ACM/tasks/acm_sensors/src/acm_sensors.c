@@ -37,11 +37,15 @@ static uint32_t s_mpu6050_retry_tick = 0u;
 #endif
 #define ACM_MPU6050_RETRY_MS  2000u   /* Retry re-probe every 2 seconds in degraded mode */
 
+/* Sentinel: a 12-bit ADC never produces 0xFFFF, so it unambiguously flags a
+ * failed read (mutex timeout) — distinct from a genuine 0 reading. */
+#define ACM_ADC_INVALID  0xFFFFu
+
 /* ── ADC helper: single-sample read (polling, no average — pour piézo) ── */
 static uint16_t acm_adc_read_single(void)
 {
     if (osMutexAcquire(g_acm_mutex_adc, 200u) != osOK) {
-        return 0u;
+        return ACM_ADC_INVALID;
     }
     uint16_t val = BSP_ACM_ADC_ReadPiezo();
     osMutexRelease(g_acm_mutex_adc);
@@ -53,7 +57,7 @@ static uint16_t acm_adc_read_avg(void)
 {
     if (osMutexAcquire(g_acm_mutex_adc, 200u) != osOK) {
         LOG_DEBUG("[ACM_ADC] Failed to acquire ADC mutex\r\n");
-        return 0u;
+        return ACM_ADC_INVALID;
     }
     uint16_t val = BSP_ACM_ADC_ReadFSR();
     osMutexRelease(g_acm_mutex_adc);
@@ -163,6 +167,11 @@ static void acm_read_piezo(void)
     static uint32_t last_shock_tick = 0u;
 
     uint16_t raw = acm_adc_read_single();
+    if (raw == ACM_ADC_INVALID) {
+        /* Read failed (bus contention): keep last state, do NOT fabricate a
+         * delta that could falsely trigger or clear a shock. */
+        return;
+    }
 
     int16_t delta = (int16_t)raw - (int16_t)last_raw;
     acm_sensor_data.piezo_delta = delta;
@@ -304,10 +313,15 @@ void acm_sensors_task(void *argument)
         /* 1. Accel read */
         acm_read_accelerometer();
 
-        /* 2. FSR read */
+        /* 2. FSR read — on a failed read keep the previous value (don't flip
+         * occupancy from a spurious 0). */
         uint16_t fsr = acm_adc_read_avg();
-        acm_sensor_data.fsr_value    = fsr;
-        acm_sensor_data.seat_occupied = (fsr > ACM_FSR_THRESHOLD) ? 1u : 0u;
+        if (fsr != ACM_ADC_INVALID) {
+            acm_sensor_data.fsr_value     = fsr;
+            acm_sensor_data.seat_occupied = (fsr > ACM_FSR_THRESHOLD) ? 1u : 0u;
+        } else {
+            fsr = acm_sensor_data.fsr_value;   /* reuse last good for the DataBus publish */
+        }
 
         /* 3. Piézo read */
         acm_read_piezo();

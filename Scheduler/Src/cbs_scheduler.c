@@ -3,6 +3,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include <stdio.h>
+#include "app_log.h"
 #include <string.h>
 
 typedef struct {
@@ -60,7 +61,7 @@ int cbs_register_task(TaskHandle_t handle, uint32_t period_ms, uint32_t wcet_us)
     cbs_servers[cbs_server_count].normal_prio = uxTaskPriorityGet(handle);
     cbs_servers[cbs_server_count].throttled = 0;
     
-    printf("[SCHED] CBS registered task %s: Budget = %u ticks, Period = %u ticks, Prio = %d\r\n",
+    LOG_DEBUG("[SCHED] CBS registered task %s: Budget = %u ticks, Period = %u ticks, Prio = %d\r\n",
            pcTaskGetName(handle), (unsigned)budget_ticks, (unsigned)cbs_servers[cbs_server_count].P, (int)cbs_servers[cbs_server_count].normal_prio);
            
     cbs_server_count++;
@@ -79,7 +80,7 @@ int cbs_start(void)
         vTaskPrioritySet(cbs_servers[i].handle, cbs_servers[i].normal_prio);
     }
     cbs_running = 1;
-    printf("[SCHED] CBS isolation scheduler started with %d tasks\r\n", cbs_server_count);
+    LOG_DEBUG("[SCHED] CBS isolation scheduler started with %d tasks\r\n", cbs_server_count);
     return 0;
 }
 
@@ -100,7 +101,7 @@ void cbs_periodic_update(void)
             if (cbs_servers[i].throttled) {
                 cbs_servers[i].throttled = 0;
                 vTaskPrioritySet(cbs_servers[i].handle, cbs_servers[i].normal_prio);
-                printf("[SCHED] CBS Replenished task %s, priority restored to %d\r\n",
+                LOG_DEBUG("[SCHED] CBS Replenished task %s, priority restored to %d\r\n",
                        pcTaskGetName(cbs_servers[i].handle), (int)cbs_servers[i].normal_prio);
             }
         }
@@ -119,7 +120,7 @@ void cbs_periodic_update(void)
                     /* Budget exhausted! Throttle the task by setting its priority to idle */
                     cbs_servers[i].throttled = 1;
                     vTaskPrioritySet(cbs_servers[i].handle, tskIDLE_PRIORITY);
-                    printf("[SCHED] CBS Budget Exhausted for task %s! Throttled to priority %d\r\n",
+                    LOG_DEBUG("[SCHED] CBS Budget Exhausted for task %s! Throttled to priority %d\r\n",
                            pcTaskGetName(cbs_servers[i].handle), (int)tskIDLE_PRIORITY);
                 }
                 break;

@@ -16,9 +16,10 @@
 /* ============================================================
  * Fonctions GPIO communes
  * ============================================================ */
-void BSP_GPIO_Init(void)
+int BSP_GPIO_Init(void)
 {
     MX_GPIO_Init();
+    return 0; /* OK (MX_GPIO_Init has no failure path); status kept for EcuM gating */
 }
 
 void BSP_GPIO_Write(GPIO_TypeDef *port, uint16_t pin, GPIO_PinState state)
@@ -588,38 +589,4 @@ uint16_t BSP_ACM_ADC_ReadPiezo(void)
     return val;
 }
 
-/* ============================================================
- * FLASH — SEAT Profile Storage Abstraction
- * ============================================================ */
-void BSP_Flash_Unlock(void)
-{
-    HAL_FLASH_Unlock();
-}
-
-void BSP_Flash_Lock(void)
-{
-    HAL_FLASH_Lock();
-}
-
-uint8_t BSP_Flash_EraseSector(uint32_t sector)
-{
-    FLASH_EraseInitTypeDef erase = {
-        .TypeErase    = FLASH_TYPEERASE_SECTORS,
-        .VoltageRange = FLASH_VOLTAGE_RANGE_3,
-        .Sector       = sector,
-        .NbSectors    = 1u
-    };
-    uint32_t err = 0u;
-    if (HAL_FLASHEx_Erase(&erase, &err) != HAL_OK) {
-        return 0u;
-    }
-    return 1u;
-}
-
-uint8_t BSP_Flash_WriteWord(uint32_t address, uint32_t data)
-{
-    if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_WORD, address, (uint64_t)data) == HAL_OK) {
-        return 1u;
-    }
-    return 0u;
-}
+/* FLASH (SEAT profile storage) moved to bsp_flash.c — see bsp_flash.h. */

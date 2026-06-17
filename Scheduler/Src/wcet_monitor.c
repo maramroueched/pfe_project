@@ -10,6 +10,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include <stdio.h>
+#include "app_log.h"
 #include <string.h>
 
 task_wcet_metrics_t task_metrics[TASK_SCHED_MAX];
@@ -82,9 +83,15 @@ void wcet_monitor_stop(sched_task_id_t id)
         /* Check response time against the registered period */
         if (elapsed_ticks > pdMS_TO_TICKS(task_periods_ms[id])) {
             m->deadline_misses++;
-            Fault_Report(FAULT_SCHED_DEADLINE_MISS, FAULT_SEVERITY_WARNING);
-            printf("[WCET] Task %d missed deadline! Response = %u ticks, Period = %u ms\r\n",
-                   (int)id, (unsigned)elapsed_ticks, (unsigned)task_periods_ms[id]);
+            /* Response time (incl. preemption) > period is recorded every time in
+             * the metric, but the WARNING fault is raised only on the FIRST miss
+             * per task — otherwise a burst of transient overruns floods the fault
+             * log and pins global health to WARNING under normal preemption. */
+            if (m->deadline_misses == 1u) {
+                Fault_Report(FAULT_SCHED_DEADLINE_MISS, FAULT_SEVERITY_WARNING);
+                LOG_DEBUG("[WCET] Task %d first deadline miss! Response = %u ticks, Period = %u ms\r\n",
+                       (int)id, (unsigned)elapsed_ticks, (unsigned)task_periods_ms[id]);
+            }
         }
     }
 }
@@ -96,7 +103,7 @@ static void wcet_report_task(void *argument)
      * margin so adding tasks to sched_task_id_t never overflows this buffer. */
     uint8_t payload[1 + TASK_SCHED_MAX * 17];
 
-    printf("[WCET] Report task started\r\n");
+    LOG_DEBUG("[WCET] Report task started\r\n");
     
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(2000)); /* Every 2 seconds */
@@ -132,7 +139,7 @@ static void wcet_report_task(void *argument)
         }
         
         protocol_send(DATA_WCET_STATS, payload, idx);
-        /* printf("[WCET] Sent metrics packet (%d bytes)\r\n", idx); */
+        /* LOG_DEBUG("[WCET] Sent metrics packet (%d bytes)\r\n", idx); */
     }
 }
 
@@ -183,14 +190,14 @@ void Metrics_DumpCSV(void)
 {
     /* Comment line (starts with '#') — ignored by spreadsheets, parsed by the
      * compare script to tag this block with its policy and uptime. */
-    printf("# scheduler=%s uptime_ms=%lu\r\n",
+    LOG_DEBUG("# scheduler=%s uptime_ms=%lu\r\n",
            sched_policy_name(),
            (unsigned long)(xTaskGetTickCount() * portTICK_PERIOD_MS));
-    printf("name,period_ms,wcet_min_us,wcet_avg_us,wcet_max_us,runs,deadline_miss\r\n");
+    LOG_DEBUG("name,period_ms,wcet_min_us,wcet_avg_us,wcet_max_us,runs,deadline_miss\r\n");
     for (int i = 0; i < TASK_SCHED_MAX; i++) {
         task_wcet_metrics_t *m = &task_metrics[i];
         uint32_t mn = (m->wcet_min == 0xFFFFFFFFu) ? 0u : m->wcet_min;
-        printf("%s,%lu,%lu,%lu,%lu,%lu,%lu\r\n",
+        LOG_DEBUG("%s,%lu,%lu,%lu,%lu,%lu,%lu\r\n",
                g_task_name[i] ? g_task_name[i] : "?",
                (unsigned long)task_periods_ms[i],
                (unsigned long)mn,

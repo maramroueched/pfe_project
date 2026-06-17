@@ -18,7 +18,7 @@ typedef enum {
 } power_state_t;
 
 /* Application-level facade */
-void Power_Init(void);
+int Power_Init(void);
 
 void power_manager_init(void);
 void power_request_on(void);

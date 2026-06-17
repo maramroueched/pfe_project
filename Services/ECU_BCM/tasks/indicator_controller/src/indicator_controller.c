@@ -62,7 +62,7 @@ osStatus_t indicator_controller_stop(void)
 void BCM_Task_IndicatorController(void *pvParameters)
 {
     (void)pvParameters;
-    uint16_t blink_counter_ms = 0;
+    uint32_t last_blink_tick = osKernelGetTickCount();
     uint8_t blink_state = 0;
 
     for (;;) {
@@ -87,9 +87,11 @@ void BCM_Task_IndicatorController(void *pvParameters)
         last_left = current_left;
         last_right = current_right;
 
-        blink_counter_ms += INDICATOR_TASK_PERIOD_MS;
-        if (blink_counter_ms >= INDICATOR_BLINK_HALF_PERIOD_MS) {
-            blink_counter_ms = 0;
+        /* Tick-based blink phase: derived from absolute time, so the per-press
+         * debounce osDelay() no longer shifts the 500 ms cadence (no jitter). */
+        uint32_t now = osKernelGetTickCount();
+        if ((now - last_blink_tick) >= INDICATOR_BLINK_HALF_PERIOD_MS) {
+            last_blink_tick = now;
             blink_state = (uint8_t)!blink_state;
         }
 

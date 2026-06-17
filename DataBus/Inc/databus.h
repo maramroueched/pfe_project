@@ -44,7 +44,7 @@ typedef enum {
  *        Must be called once from App_Init(), after Fault_Init() and before
  *        any ecu_xxx_init().
  */
-void DataBus_Init(void);
+databus_status_t DataBus_Init(void);
 
 /* -------------------------------------------------------------------------
  * Producer API

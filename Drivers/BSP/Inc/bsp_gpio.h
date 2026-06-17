@@ -15,7 +15,7 @@
 /* =========================================================================
  * API commune GPIO
  * ====================================================================== */
-void          BSP_GPIO_Init(void);
+int           BSP_GPIO_Init(void);
 void          BSP_GPIO_Write(GPIO_TypeDef *port, uint16_t pin, GPIO_PinState state);
 GPIO_PinState BSP_GPIO_Read(GPIO_TypeDef *port, uint16_t pin);
 
@@ -130,12 +130,6 @@ uint16_t BSP_ACM_ADC_ReadFSR(void);
 /** Lit le canal ADC du capteur piézo (mesure unique). */
 uint16_t BSP_ACM_ADC_ReadPiezo(void);
 
-/* =========================================================================
- * FLASH — SEAT Profile Storage Abstraction
- * ====================================================================== */
-void    BSP_Flash_Unlock(void);
-void    BSP_Flash_Lock(void);
-uint8_t BSP_Flash_EraseSector(uint32_t sector);
-uint8_t BSP_Flash_WriteWord(uint32_t address, uint32_t data);
+/* FLASH (SEAT profile storage) moved to bsp_flash.h. */
 
 #endif /* BSP_GPIO_H */

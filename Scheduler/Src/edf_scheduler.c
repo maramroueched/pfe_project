@@ -3,6 +3,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include <stdio.h>
+#include "app_log.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -47,7 +48,7 @@ int edf_start(void)
         edf_tasks[i].next_release_tick = now + edf_tasks[i].period_ticks;
     }
     edf_running = 1;
-    printf("[SCHED] EDF dynamic scheduler started with %d tasks\r\n", edf_task_count);
+    LOG_DEBUG("[SCHED] EDF dynamic scheduler started with %d tasks\r\n", edf_task_count);
     return 0;
 }
 

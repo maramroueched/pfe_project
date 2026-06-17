@@ -98,7 +98,7 @@ set(CORE_SOURCES
     Core/Src/sysmem.c
     Core/Src/usart.c
     Core/Src/system_stm32f4xx.c
-    App/Src/app_init.c
+    App/Src/App_init.c
     App/Src/app_error.c
     App/Src/app_vehicle_profile.c
     Power/Src/power_manager.c
@@ -164,6 +164,7 @@ set(DRIVER_SOURCES
     Drivers/Actuators/rain_wiper/rain_wiper.c
     Drivers/Actuators/vehicle_actuators.c
     Drivers/BSP/Src/bsp_gpio.c
+    Drivers/BSP/Src/bsp_flash.c
     Drivers/BSP/Src/bsp_iwdg.c
     Drivers/BSP/Src/bsp_timer.c
     Drivers/BSP/Src/bsp_uart.c

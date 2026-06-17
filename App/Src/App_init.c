@@ -2,6 +2,7 @@
 #include "../../Config/app_config.h"
 #include "../../Drivers/BSP/Inc/bsp_gpio.h"
 #include <stdio.h>
+#include "app_log.h"
 
 /* forward declarations */
 #if ENABLE_BCM
@@ -45,23 +46,34 @@ extern osStatus_t ecu_seat_start_tasks(void);
 #endif
 
 void App_Init(void) {
-  printf("[APP] App_Init start\r\n");
-  printf("[APP] DEBUG: Seat service debug v2.0 loaded - check for "
+  LOG_DEBUG("[APP] App_Init start\r\n");
+  LOG_DEBUG("[APP] DEBUG: Seat service debug v2.0 loaded - check for "
          "SEAT_JOY_TASK and SEAT_OLED_TASK messages\r\n");
 
-  /* 1) BSP init (GPIO, UART, TIM) */
-  BSP_GPIO_Init();
+  /* 1) BSP init (GPIO, UART, TIM). Capture statuses now and report them once the
+   *    Fault Manager is up (Fault_Report must not run before Fault_Init). */
+  int bsp_status = BSP_GPIO_Init();
 
+  int can_bsp_status = 0;
 #if ENABLE_CAN
   /* CAN transport (RX frame queue) must exist before svc_can_reader_init(). */
-  if (BSP_CAN_Init() != 0) {
-    printf("[APP] BSP_CAN_Init failed\r\n");
+  can_bsp_status = BSP_CAN_Init();
+  if (can_bsp_status != 0) {
+    LOG_DEBUG("[APP] BSP_CAN_Init failed\r\n");
   }
 #endif
 
   /* 2) Fault (use application facade Fault_Init) */
 #if ENABLE_FAULT_MANAGER
   Fault_Init();
+
+  /* Now that faults can be recorded, surface any early init failure. */
+  if (bsp_status != 0) {
+    Fault_Report(FAULT_BCM_INIT_FAIL, FAULT_SEVERITY_CRITICAL);
+  }
+  if (can_bsp_status != 0) {
+    Fault_Report(FAULT_CAN_INIT_FAILED, FAULT_SEVERITY_CRITICAL);
+  }
 #endif
 
   /* Watchdog Manager registry must exist before any task registers for liveness
@@ -69,12 +81,22 @@ void App_Init(void) {
   Watchdog_Init();
 
   /* 3) DataBus — must be initialised after Fault and before any SWC init
-   *    so that ecu_xxx_init() can safely call DataBus_Write() on startup. */
-  DataBus_Init();
+   *    so that ecu_xxx_init() can safely call DataBus_Write() on startup.
+   *    DataBus is foundational: if it fails, nothing can communicate, so this is
+   *    a FATAL fault -> SafeState shutdown (controlled IWDG reset). */
+  if (DataBus_Init() != DATABUS_OK) {
+    LOG_DEBUG("[APP] DataBus_Init FAILED — entering safe state\r\n");
+#if ENABLE_FAULT_MANAGER
+    Fault_Report(FAULT_DATABUS_INIT_FAIL, FAULT_SEVERITY_FATAL);
+#endif
+    return; /* unreachable if FATAL shuts down, but explicit */
+  }
 
   /* 4) Power manager */
 #if ENABLE_POWER_MANAGER
-  Power_Init();
+  if (Power_Init() != 0) {
+    LOG_DEBUG("[APP] Power_Init failed\r\n");
+  }
 #endif
 
   /* 5) Protocol / comm */
@@ -86,39 +108,48 @@ void App_Init(void) {
   /* 7) ECU / services init (BCM, ACM, SEAT) */
 #if ENABLE_BCM
   if (ecu_bcm_init() != osOK) {
-    printf("[APP] ecu_bcm_init failed\r\n");
+    LOG_DEBUG("[APP] ecu_bcm_init failed\r\n");
+#if ENABLE_FAULT_MANAGER
+    Fault_Report(FAULT_BCM_INIT_FAIL, FAULT_SEVERITY_CRITICAL);
+#endif
   } else {
-    printf("[APP] ecu_bcm_init ok\r\n");
+    LOG_DEBUG("[APP] ecu_bcm_init ok\r\n");
   }
 #endif
 
 #if ENABLE_ACM
   if (ecu_acm_init() != osOK) {
-    printf("[APP] ecu_acm_init failed\r\n");
+    LOG_DEBUG("[APP] ecu_acm_init failed\r\n");
     /* Safety-critical ECU failed to initialise: record it as CRITICAL so the
      * fault/health system (and FiM) react, instead of silently continuing. */
 #if ENABLE_FAULT_MANAGER
     Fault_Report(FAULT_ACM_TASK_CREATE_FAIL, FAULT_SEVERITY_CRITICAL);
 #endif
   } else {
-    printf("[APP] ecu_acm_init ok\r\n");
+    LOG_DEBUG("[APP] ecu_acm_init ok\r\n");
   }
 #endif
 
 #if ENABLE_SEAT
   if (ecu_seat_init() != osOK) {
-    printf("[APP] ecu_seat_init failed\r\n");
+    LOG_DEBUG("[APP] ecu_seat_init failed\r\n");
+#if ENABLE_FAULT_MANAGER
+    Fault_Report(FAULT_SEAT_TASK_CREATE_FAIL, FAULT_SEVERITY_CRITICAL);
+#endif
   } else {
-    printf("[APP] ecu_seat_init ok\r\n");
+    LOG_DEBUG("[APP] ecu_seat_init ok\r\n");
   }
 #endif
 
 #if ENABLE_CAN
   /* CAN service: needs DataBus (producer) and BSP_CAN (queue) ready above. */
   if (svc_can_reader_init() != 0) {
-    printf("[APP] svc_can_reader_init failed\r\n");
+    LOG_DEBUG("[APP] svc_can_reader_init failed\r\n");
+#if ENABLE_FAULT_MANAGER
+    Fault_Report(FAULT_CAN_INIT_FAILED, FAULT_SEVERITY_CRITICAL);
+#endif
   } else {
-    printf("[APP] svc_can_reader_init ok\r\n");
+    LOG_DEBUG("[APP] svc_can_reader_init ok\r\n");
   }
 #endif
 
@@ -126,37 +157,37 @@ void App_Init(void) {
 }
 
 void App_Start(void) {
-    printf("[APP] App_Start\r\n");
+    LOG_DEBUG("[APP] App_Start\r\n");
 
 #if ENABLE_BCM
     if (ecu_bcm_start_tasks() != osOK) {
-      printf("[APP] ecu_bcm_start_tasks failed\r\n");
+      LOG_DEBUG("[APP] ecu_bcm_start_tasks failed\r\n");
     } else {
-      printf("[APP] ecu_bcm_start_tasks ok\r\n");
+      LOG_DEBUG("[APP] ecu_bcm_start_tasks ok\r\n");
     }
 #endif
 
 #if ENABLE_ACM
     if (ecu_acm_start_tasks() != osOK) {
-      printf("[APP] ecu_acm_start_tasks failed\r\n");
+      LOG_DEBUG("[APP] ecu_acm_start_tasks failed\r\n");
     } else {
-      printf("[APP] ecu_acm_start_tasks ok\r\n");
+      LOG_DEBUG("[APP] ecu_acm_start_tasks ok\r\n");
     }
 #endif
 
 #if ENABLE_SEAT
     if (ecu_seat_start_tasks() != osOK) {
-      printf("[APP] ecu_seat_start_tasks failed\r\n");
+      LOG_DEBUG("[APP] ecu_seat_start_tasks failed\r\n");
     } else {
-      printf("[APP] ecu_seat_start_tasks ok\r\n");
+      LOG_DEBUG("[APP] ecu_seat_start_tasks ok\r\n");
     }
 #endif
 
 #if ENABLE_CAN
     if (svc_can_reader_start_tasks() != 0) {
-      printf("[APP] svc_can_reader_start_tasks failed\r\n");
+      LOG_DEBUG("[APP] svc_can_reader_start_tasks failed\r\n");
     } else {
-      printf("[APP] svc_can_reader_start_tasks ok\r\n");
+      LOG_DEBUG("[APP] svc_can_reader_start_tasks ok\r\n");
     }
 #endif
 
@@ -170,9 +201,9 @@ void App_Start(void) {
 
     /* 6) Start Scheduler (runs admission test, configures RM/EDF/CBS) */
     if (Scheduler_Start() != 0) {
-      printf("[APP] Scheduler_Start FAILED!\r\n");
+      LOG_DEBUG("[APP] Scheduler_Start FAILED!\r\n");
     } else {
-      printf("[APP] Scheduler_Start ok\r\n");
+      LOG_DEBUG("[APP] Scheduler_Start ok\r\n");
     }
 
     /* Start the Watchdog Manager last: the IWDG begins counting now and the
@@ -180,7 +211,7 @@ void App_Start(void) {
      * registered (monitored) task keeps checking in. */
     Watchdog_Start();
 
-    printf("[APP] ===== App_Init() COMPLETE - tasks should now be running "
+    LOG_DEBUG("[APP] ===== App_Init() COMPLETE - tasks should now be running "
            "=====\r\n");
 
     /* démarrages additionnels (protocol tasks, monitor, ...) */

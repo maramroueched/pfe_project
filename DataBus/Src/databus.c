@@ -10,6 +10,7 @@
 
 #include <string.h>
 #include <stdio.h>
+#include "app_log.h"
 #include "FreeRTOS.h"
 #include "semphr.h"
 #include "cmsis_os2.h"
@@ -30,19 +31,21 @@ static SemaphoreHandle_t databus_mutex = NULL;
  * Lifecycle
  * ---------------------------------------------------------------------- */
 
-void DataBus_Init(void)
+databus_status_t DataBus_Init(void)
 {
     memset(databus_slots, 0, sizeof(databus_slots));
 
     databus_mutex = xSemaphoreCreateMutex();
     if (databus_mutex == NULL) {
-        /* Mutex creation failure is fatal — log and halt */
-        printf("[DATABUS] FATAL: mutex creation failed\r\n");
-        while (1) { /* trap */ }
+        /* Mutex creation failure: report status and let the caller (App_Init)
+         * decide the safe-state, instead of trapping silently here. */
+        LOG_DEBUG("[DATABUS] FATAL: mutex creation failed\r\n");
+        return DATABUS_ERR_TIMEOUT;
     }
 
-    printf("[DATABUS] DataBus_Init OK — %u signal slots\r\n",
+    LOG_DEBUG("[DATABUS] DataBus_Init OK — %u signal slots\r\n",
            (unsigned int)SIGNAL_COUNT);
+    return DATABUS_OK;
 }
 
 /* -------------------------------------------------------------------------

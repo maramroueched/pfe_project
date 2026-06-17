@@ -15,6 +15,7 @@
 #include "fault_codes.h"
 #include "databus.h"
 #include "../../Drivers/BSP/Inc/bsp_gpio.h"
+#include "bsp_flash.h"
 
 /* g_seat and g_seat_adc_buf are declared in ecu_seat_internal.h */
 

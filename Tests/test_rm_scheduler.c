@@ -49,6 +49,11 @@ int fault_report(unsigned long code, unsigned char sev) {
     return 0;
 }
 void fault_manager_init(void) { stub_fault_reported = 0; }
+/* rm_scheduler.c calls the Fault_Report() facade (not fault_report directly). */
+void Fault_Report(unsigned long code, unsigned char sev) {
+    (void)code; (void)sev;
+    stub_fault_reported++;
+}
 
 #endif /* TEST_HOST */
 

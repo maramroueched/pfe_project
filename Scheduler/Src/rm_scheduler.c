@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "app_log.h"
 #include <stdlib.h>
 #include <math.h>
 #include "../Inc/scheduler.h"
@@ -56,11 +57,11 @@ int rm_start(void)
     double n = (double)task_count;
     double bound = n * (pow(2.0, 1.0 / n) - 1.0);
 
-    printf("[SCHED] RM utilization U = %.4f (Bound = %.4f)\r\n", U, bound);
+    LOG_DEBUG("[SCHED] RM utilization U = %.4f (Bound = %.4f)\r\n", U, bound);
 
     if (U > bound) {
         /* Admission test failed */
-        printf("[SCHED] RM Admission Test Failed! U = %.4f > Bound = %.4f\r\n", U, bound);
+        LOG_DEBUG("[SCHED] RM Admission Test Failed! U = %.4f > Bound = %.4f\r\n", U, bound);
         Fault_Report(FAULT_SCHEDULER_ADMISSION_FAIL, FAULT_SEVERITY_FATAL);
         return -1;
     }
@@ -83,7 +84,7 @@ int rm_start(void)
         /* sorted[0] = shortest period -> highest prio = RM_BASE_PRIO + (task_count - 1) */
         UBaseType_t prio = RM_BASE_PRIO + (UBaseType_t)(task_count - 1 - i);
         vTaskPrioritySet(sorted[i].handle, prio);
-        printf("[SCHED] RM Set Task %s priority to %d\r\n", pcTaskGetName(sorted[i].handle), (int)prio);
+        LOG_DEBUG("[SCHED] RM Set Task %s priority to %d\r\n", pcTaskGetName(sorted[i].handle), (int)prio);
     }
 
     return 0;

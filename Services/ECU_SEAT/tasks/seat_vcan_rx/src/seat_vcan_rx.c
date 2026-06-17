@@ -64,10 +64,23 @@ void seat_vcan_rx_task(void *argument)
     for (;;) {
         WCET_START(TASK_SEAT_VCAN_RX);
 
+        /* Pull the seat-occupancy data published by ACM over the DataBus into the
+         * SEAT shared state. Without this, fsr_from_acm / acm_seat_occupied had no
+         * writer and the seat module reported "VIDE" forever. */
+        signal_value_t sv;
+        if (DataBus_Read(SIGNAL_ACM_FSR_VALUE, &sv) == DATABUS_OK) {
+            g_seat.fsr_from_acm = sv.u16;
+        }
+        if (DataBus_Read(SIGNAL_ACM_SEAT_OCCUPIED, &sv) == DATABUS_OK) {
+            g_seat.acm_seat_occupied = sv.u8;
+            g_seat.seat_occupied     = (sv.u8 != 0u);
+        }
+
         /* Only log when FSR value changes — silent otherwise */
         if (g_seat.fsr_from_acm != last_fsr) {
             last_fsr = g_seat.fsr_from_acm;
-            LOG_DEBUG("[VCAN] FSR from ACM changed -> %u\r\n", g_seat.fsr_from_acm);
+            LOG_DEBUG("[VCAN] FSR from ACM changed -> %u (occupied=%u)\r\n",
+                      g_seat.fsr_from_acm, (unsigned)g_seat.acm_seat_occupied);
         }
 
         WCET_STOP(TASK_SEAT_VCAN_RX);

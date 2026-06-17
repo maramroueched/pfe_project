@@ -1,6 +1,10 @@
 #ifndef TASK_PRIORITIES_H
 #define TASK_PRIORITIES_H
 
+/* Pull in the selected vehicle profile FIRST so per-vehicle overrides win over
+ * the #ifndef-guarded defaults below (ECU Configuration layer). */
+#include "app_config.h"
+
 
 /* Task priorities (OS-agnostic). Define relative levels here and map to
 	RTOS-specific priorities only when `USE_CMSIS_RTOS_V2` is defined. */
@@ -29,7 +33,9 @@
 #define DETECTEUR_PLUIE_TASK_NAME         "Detecteur_Pluie"
 #define DETECTEUR_PLUIE_TASK_STACK_SIZE   256
 #define DETECTEUR_PLUIE_TASK_PRIORITY     OS_PRIO_FROM_REL(PRIORITY_NORMAL)
-#define DETECTEUR_PLUIE_ACTIVE_DELAY_MS   1000
+#ifndef DETECTEUR_PLUIE_ACTIVE_DELAY_MS
+#define DETECTEUR_PLUIE_ACTIVE_DELAY_MS   1000   /* overridable per vehicle profile */
+#endif
 #define DETECTEUR_PLUIE_IDLE_DELAY_MS     100
 /* Task period used by scheduler (use active delay as nominal period) */
 #define DETECTEUR_PLUIE_TASK_PERIOD_MS    DETECTEUR_PLUIE_ACTIVE_DELAY_MS
@@ -65,7 +71,9 @@
 #define INDICATOR_TASK_PRIORITY           OS_PRIO_FROM_REL(PRIORITY_NORMAL)
 #define INDICATOR_TASK_PERIOD_MS          100
 #define INDICATOR_DEBOUNCE_MS             200
-#define INDICATOR_BLINK_HALF_PERIOD_MS    500
+#ifndef INDICATOR_BLINK_HALF_PERIOD_MS
+#define INDICATOR_BLINK_HALF_PERIOD_MS    500   /* overridable per vehicle profile */
+#endif
 
 /* Horn task config */
 #define HORN_TASK_NAME                    "BCM_Horn"
@@ -176,6 +184,9 @@
 /* SEAT behavioral params (R3 — moved from ecu_seat.h) */
 #define SEAT_SERVO_RAMP_STEP            2u    /* deg/tick during profile recall */
 #define SEAT_JOY_DEADZONE               150u  /* deadband around joystick center */
-#define SEAT_JOY_SPEED_MAX              30u   /* max angular speed from joystick */
+#ifndef SEAT_JOY_SPEED_MAX
+#define SEAT_JOY_SPEED_MAX              30u   /* max angular speed (overridable per profile) */
+#endif
+#define SEAT_JOY_ADC_MAX                4095u /* 12-bit ADC full scale (for span calc) */
 
 #endif /* TASK_PRIORITIES_H */

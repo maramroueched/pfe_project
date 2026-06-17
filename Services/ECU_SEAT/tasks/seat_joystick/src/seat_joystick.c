@@ -85,7 +85,12 @@ static bool Joystick_VelocityProcess(uint32_t adc_val)
         return false; /* joystick in deadzone */
     }
 
-    int32_t half_range = (int32_t)SEAT_JOY_CENTER - (int32_t)SEAT_JOY_DEADZONE;
+    /* Derive the usable span from the CALIBRATED centre (not the fixed nominal
+     * SEAT_JOY_CENTER) and per-direction, so full deflection maps to SEAT_JOY_SPEED_MAX
+     * symmetrically even when the measured centre is off-nominal. */
+    int32_t half_range = (delta > 0)
+        ? ((int32_t)SEAT_JOY_ADC_MAX - (int32_t)g_seat.joy_center_cal) - (int32_t)SEAT_JOY_DEADZONE
+        : ((int32_t)g_seat.joy_center_cal) - (int32_t)SEAT_JOY_DEADZONE;
     if (half_range <= 0) half_range = 1;
 
     int32_t useful_delta = (delta > 0)

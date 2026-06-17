@@ -18,6 +18,7 @@
 #include "cmsis_os2.h"
 #include "stm32f4xx.h"
 #include <stdio.h>
+#include "app_log.h"
 
 /* ── Calibrated CPU burn (DWT cycle counter, no hardware) ─────────────────── */
 static void stress_burn_us(uint32_t us)
@@ -99,7 +100,7 @@ static void load_task(void *arg)
 
 void stress_load_start_tasks(void)
 {
-    printf("[STRESS] profile %d : starting %u synthetic load tasks\r\n",
+    LOG_DEBUG("[STRESS] profile %d : starting %u synthetic load tasks\r\n",
            (int)STRESS_PROFILE, (unsigned)LOAD_COUNT);
 
     for (unsigned i = 0; i < LOAD_COUNT; i++) {
@@ -110,7 +111,7 @@ void stress_load_start_tasks(void)
         };
         osThreadId_t h = osThreadNew(load_task, &s_load[i], &attr);
         if (h == NULL) {
-            printf("[STRESS] FAILED to create %s\r\n", s_load[i].name);
+            LOG_DEBUG("[STRESS] FAILED to create %s\r\n", s_load[i].name);
             continue;
         }
         /* Register for the scheduler (RM admission / EDF / CBS) and for the
@@ -119,7 +120,7 @@ void stress_load_start_tasks(void)
                                s_load[i].period_ms, s_load[i].wcet_decl_us);
         wcet_monitor_register_task_period(s_load[i].wcet_id, s_load[i].period_ms);
 
-        printf("[STRESS]   %s: T=%lu ms, C=%lu us%s\r\n",
+        LOG_DEBUG("[STRESS]   %s: T=%lu ms, C=%lu us%s\r\n",
                s_load[i].name,
                (unsigned long)s_load[i].period_ms,
                (unsigned long)s_load[i].burn_us,

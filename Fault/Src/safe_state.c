@@ -10,11 +10,17 @@ void SafeState_EnterDegraded(void)
 void SafeState_EnterShutdown(void)
 {
     LOG_DEBUG("[SAFE STATE] Entering Shutdown Mode!\r\n");
-    /* Disable all interrupts — Cortex-M4 CPSID I instruction.
-     * Equivalent to __disable_irq() without any header dependency (R1 compliant). */
+    /* Fatal stop: disable interrupts (Cortex-M4 CPSID I, no header dependency,
+     * R1-compliant) and spin.
+     *
+     * This is INTENTIONAL and, with the IWDG now running (Power/watchdog.c +
+     * bsp_iwdg.c), it is a CONTROLLED reset rather than a permanent freeze:
+     * CPSID I stops SysTick/FreeRTOS, so the watchdog supervisor can no longer
+     * refresh the IWDG; the IWDG (independent LSI clock, unaffected by CPSID)
+     * then resets the MCU within its ~2 s timeout, restarting cleanly. */
     __asm volatile("cpsid i" ::: "memory");
     while (1) {
-        /* Infinite loop for fatal error */
+        /* Wait for the IWDG hardware reset. */
     }
 }
 

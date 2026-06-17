@@ -5,10 +5,9 @@
 #   ctest --test-dir build_tests --output-on-failure
 #
 # These compile the module-under-test against the header-only stubs in Tests/stubs
-# with -DTEST_HOST. Add more suites below as their host stubs/recipes are made
-# self-contained (test_fault_manager / test_rm_scheduler currently pull in
-# safe_state.c which contains ARM-only inline asm, and test_protocol_crc pulls in
-# the UART hardware path — those need host stubs before they can be added here).
+# with -DTEST_HOST. test_fault_manager is NOT included yet: fault_manager.c pulls
+# in bsp_gpio.h (HAL) and safe_state.c (ARM inline asm), so it needs the fault
+# core decoupled from the BSP before it can build on a host.
 cmake_minimum_required(VERSION 3.16)
 project(pfe_unit_tests C)
 
@@ -20,7 +19,18 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/stubs
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../DataBus/Inc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../App/Inc      # app_log.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Config       # app_config.h (pulled by app_log.h)
 )
 
 add_executable(test_databus test_databus.c ../DataBus/Src/databus.c)
 add_test(NAME databus COMMAND test_databus)
+
+add_executable(test_protocol_crc test_protocol_crc.c ../Protocol/Src/protocol_uart.c)
+target_include_directories(test_protocol_crc PRIVATE ../Protocol/Inc)
+add_test(NAME protocol_crc COMMAND test_protocol_crc)
+
+add_executable(test_rm_scheduler test_rm_scheduler.c ../Scheduler/Src/rm_scheduler.c)
+target_include_directories(test_rm_scheduler PRIVATE ../Scheduler/Inc ../Fault/Inc ../App/Inc ../Config)
+target_link_libraries(test_rm_scheduler m)
+add_test(NAME rm_scheduler COMMAND test_rm_scheduler)
