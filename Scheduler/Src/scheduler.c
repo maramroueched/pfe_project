@@ -95,6 +95,9 @@ static int get_task_id_by_name(const char *name)
     if (strcmp(name, SEAT_VCAN_RX_TASK_NAME) == 0)    return TASK_SEAT_VCAN_RX;
     /* CAN board-level service */
     if (strcmp(name, TASK_CAN_READER_NAME) == 0)      return TASK_CAN_READER;
+    /* VSS / ECS */
+    if (strcmp(name, VSS_TASK_NAME) == 0)             return TASK_VSS;
+    if (strcmp(name, ECS_SENSOR_TASK_NAME) == 0)        return TASK_ECS_SENSOR;
     return -1;
 }
 

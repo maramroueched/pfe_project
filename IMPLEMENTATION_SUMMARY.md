@@ -16,8 +16,8 @@ layered design. This file summarises what the system does and the latest changes
   software safety watchdog (4 tasks).
 - **ECU_SEAT** — motorised seat: joystick (ADC1 DMA, PA0/PA1), 3 user profiles in
   flash, vCAN occupancy intake, SSD1306 OLED (4 tasks).
-- **svc_can_reader** — drains the virtual-CAN queue, decodes via `can_gateway`,
-  publishes vehicle-bus signals (speed/rpm/temp/brake) to the DataBus.
+- **svc_can_reader** — lit la queue `bsp_can` (bxCAN matériel), décode via `can_gateway`,
+  publie vitesse / RPM / temp / frein dans le DataBus (`SIGNAL_CAN_*`).
 - **DataBus** — mutex-protected typed signal store (the RTE).
 - **Scheduler** — RM / EDF / CBS (build-time selectable, CBS default) + DWT WCET.
 - **Fault + FiM** — severity-based fault manager with function inhibition.

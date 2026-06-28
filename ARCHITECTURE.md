@@ -81,13 +81,24 @@ Services call `FiM_IsServiceAllowed(domain)` and skip actuation when inhibited.
 hardware IWDG (~2 s) only while every monitored (registered) task keeps checking
 in (`Watchdog_Kick`). A stalled task stops the refresh → controlled hardware reset.
 
-## CAN — virtual (vCAN)
+## CAN — hardware bxCAN (listen-only)
 
-The bxCAN peripheral is **not** configured. `bsp_can.c` provides a *virtual CAN*
-transport (a FreeRTOS software queue) with the same interface as a hardware
-driver; `can_gateway.c` decodes frames (IDs 0x100 / 0x110 / 0x120 → vehicle speed
-/ engine / brake) and `svc_can_reader` publishes the decoded signals to the
-DataBus. Moving to real bxCAN touches only `bsp_can.c`.
+CAN1 est configuré dans CubeMX (`Core/Src/can.c`, **PA11/PA12**, **500 kbit/s**).
+
+| Couche | Fichier | Rôle |
+|--------|---------|------|
+| HAL | `Core/Src/can.c` | `MX_CAN1_Init()`, `hcan1`, MSP, NVIC |
+| BSP | `Drivers/BSP/Src/bsp_can.c` | Filtre, `HAL_CAN_Start`, ISR → queue FreeRTOS |
+| CDD | `Drivers/Communication/can_gateway.c` | Décode IDs véhicule → structures typées |
+| Service | `Services/svc_can_reader/svc_can_reader.c` | Queue → gateway → `DataBus_Write(SIGNAL_CAN_*)` |
+
+Flux : **bxCAN ISR → `bsp_can` queue → `svc_can_reader` → `can_gateway` → DataBus**.
+
+IDs décodés (exemples génériques, à adapter au véhicule) : `0x0B0` vitesse, `0x130` moteur, `0x0D0` frein.
+
+Signaux DataBus : `SIGNAL_CAN_VEHICLE_SPEED`, `SIGNAL_CAN_ENGINE_DATA_RPM`, `SIGNAL_CAN_ENGINE_TEMP`, `SIGNAL_CAN_BRAKE_PRESSED` (`DataBus/Inc/signals.h`).
+
+Mode **lecture seule** : transceiver en silent (broche S à 3,3 V) ; pas d’émission sur le bus véhicule.
 
 ## Build & test
 

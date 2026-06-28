@@ -55,8 +55,8 @@
 osThreadId_t defaultTaskHandle;
 const osThreadAttr_t defaultTask_attributes = {
   .name = "defaultTask",
-  .stack_size = 512 * 4,   /* 2 KB: Metrics_DumpCSV() runs many printf (stack-heavy with newlib) */
-  .priority = (osPriority_t) osPriorityBelowNormal, /* Must be < RM task base priority (osPriorityNormal) */
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityBelowNormal,
 };
 
 /* Private function prototypes -----------------------------------------------*/
@@ -130,6 +130,7 @@ void StartDefaultTask(void *argument)
   }
   /* USER CODE END StartDefaultTask */
 }
+
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
 

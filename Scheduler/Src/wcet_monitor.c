@@ -166,6 +166,8 @@ static const char *g_task_name[TASK_SCHED_MAX] = {
     SEAT_PROFILES_TASK_NAME,     /* TASK_SEAT_PROFILES   */
     SEAT_VCAN_RX_TASK_NAME,      /* TASK_SEAT_VCAN_RX    */
     TASK_CAN_READER_NAME,        /* TASK_CAN_READER      */
+    VSS_TASK_NAME,               /* TASK_VSS             */
+    ECS_SENSOR_TASK_NAME,        /* TASK_ECS_SENSOR      */
 #if defined(ENABLE_STRESS) && ENABLE_STRESS
     "LOAD_Fusion",               /* TASK_LOAD_FUSION     */
     "LOAD_Vision",               /* TASK_LOAD_VISION     */

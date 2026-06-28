@@ -55,15 +55,6 @@ void detecteur_de_pluie_task(void *argument)
         signal_value_t sv;
         sv.u8 = (uint8_t)raining;
         DataBus_Write(SIGNAL_BCM_RAIN_DETECTED, &sv);
-
-        /* NOTE: the previous "sensor stuck" detection counted consecutive rainy
-         * cycles and raised FAULT_RAIN_SENSOR_STUCK after ~200 s — which fired a
-         * FALSE fault during any prolonged real rain. With only the digital
-         * (boolean) MH-RD output exposed, a frozen sensor is indistinguishable
-         * from sustained rain, so the check was unsound and has been removed.
-         * A correct stuck-detection needs the analog raw level (not exposed by
-         * this digital sensor); add a raw getter to rain_sensor before re-adding. */
-
         if (raining) {
             if (wiper_sweep_high == 0u) {
                 vehicle_rain_wiper_move_max();

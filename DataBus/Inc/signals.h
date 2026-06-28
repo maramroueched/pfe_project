@@ -12,6 +12,8 @@
  *                     0x02xx  ACM outputs
  *                     0x03xx  SEAT outputs
  *                     0x04xx  CAN / vehicle-bus inputs (decoded by CAN gateway)
+ *                     0x05xx  VSS outputs
+ *                     0x06xx  ECS outputs (Environmental & Comfort System)
   ******************************************************************************
   */
 
@@ -59,9 +61,40 @@ typedef enum {
     SIGNAL_CAN_ENGINE_TEMP      = 0x0403,  /* int8_t   — coolant temperature °C      */
     SIGNAL_CAN_BRAKE_PRESSED    = 0x0404,  /* uint8_t  — 0=released 1=pressed         */
 
+    /* ECU_VSS outputs — Vehicle Speed Service (potentiomètre PA5)               */
+    SIGNAL_VSS_SPEED_RAW        = 0x0501,  /* uint16_t — vitesse brute km/h ×10       */
+    SIGNAL_VSS_SPEED_FILTERED   = 0x0502,  /* uint16_t — vitesse filtrée IIR km/h ×10 */
+    SIGNAL_VSS_ACCELERATION     = 0x0503,  /* int16_t  — accélération m/s² ×100      */
+    SIGNAL_VSS_DISTANCE         = 0x0504,  /* uint32_t — distance cumulée m ×10       */
+    SIGNAL_VSS_KINETIC_ENERGY   = 0x0505,  /* uint32_t — énergie cinétique J (m=1 t) */
+    SIGNAL_VSS_HIGH_SPEED_FLAG  = 0x0506,  /* uint8_t  — 1 si vitesse > seuil         */
+    SIGNAL_VSS_HARSH_BRAKING    = 0x0507,  /* uint8_t  — 1 si freinage brusque        */
+    SIGNAL_VSS_SENSOR_FAULT     = 0x0508,  /* uint8_t  — 1 si défaut capteur          */
+    SIGNAL_VSS_AVG_SPEED        = 0x0509,  /* uint16_t — vitesse moyenne km/h ×10     */
+    SIGNAL_VSS_MAX_SPEED        = 0x050A,  /* uint16_t — vitesse max km/h ×10         */
+
+    /* ECU_ECS outputs — Environmental & Comfort System (BME280)                */
+    SIGNAL_ECS_TEMP_C           = 0x0601,  /* int16_t  — température °C ×10           */
+    SIGNAL_ECS_HUMIDITY         = 0x0602,  /* uint16_t — humidité % ×100              */
+    SIGNAL_ECS_PRESSURE_PA      = 0x0603,  /* uint32_t — pression atmosphérique Pa    */
+    SIGNAL_ECS_DEW_POINT_C      = 0x0604,  /* int16_t  — point de rosée °C ×10        */
+    SIGNAL_ECS_ALTITUDE_M       = 0x0605,  /* int16_t  — altitude barométrique m      */
+    SIGNAL_ECS_SENSOR_FAULT     = 0x0606,  /* uint8_t  — 0=ok 1=fault                 */
+    SIGNAL_ECS_COMFORT_COLD     = 0x0607,  /* uint8_t  — 1 si T < seuil confort       */
+    SIGNAL_ECS_COMFORT_HOT      = 0x0608,  /* uint8_t  — 1 si T > seuil confort       */
+    SIGNAL_ECS_HIGH_HUMIDITY    = 0x0609,  /* uint8_t  — 1 si HR > seuil              */
+
     /* Sentinel — must remain last */
-    SIGNAL_COUNT                = 0x0405
+    SIGNAL_COUNT                = 0x060A
 } signal_id_t;
+
+/* -------------------------------------------------------------------------
+ * Aliases présentation ECU_SDV (slide 11) — mêmes slots que SIGNAL_CAN_*
+ * ---------------------------------------------------------------------- */
+#define SIG_CAN_VEHICLE_SPEED   SIGNAL_CAN_VEHICLE_SPEED
+#define SIG_CAN_ENGINE_RPM      SIGNAL_CAN_ENGINE_DATA_RPM
+#define SIG_CAN_ENGINE_TEMP     SIGNAL_CAN_ENGINE_TEMP
+#define SIG_CAN_BRAKE_PRESSED   SIGNAL_CAN_BRAKE_PRESSED
 
 /* -------------------------------------------------------------------------
  * Signal value union — at most 4 bytes per slot

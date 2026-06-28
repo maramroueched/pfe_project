@@ -1,3 +1,4 @@
+
 /**
  ******************************************************************************
  * @file    : acm_decision.c
@@ -201,7 +202,7 @@ void acm_decision_task(void *argument)
             BSP_ACM_LED_Piezo_Set(1u);
             activate_crash_led(now);
 
-            if (!s_piezo_seq_active && !s_airbag_fired) {
+            if (!s_piezo_seq_active && !s_airbag_fired && acm_sensor_data.seat_occupied) {
                 s_piezo_seq_active      = 1u;
                 s_pretensioner_start_tick = now;
                 s_buzzer_toggle_tick    = now;
@@ -308,7 +309,7 @@ void acm_decision_task(void *argument)
         }
 
         if (acc_severe >= ACM_SEVERE_CRASH_THRESHOLD_MS2 && !debounce_active && !s_airbag_fired
-            && sensor_reliable) {
+    && sensor_reliable && acm_sensor_data.seat_occupied) {
             /* Accumulate consecutive severe cycles; reset if the gap is too long. */
             if ((now - s_last_severe_tick) < ACM_CRASH_RETRIGGER_WINDOW_MS) {
                 s_severe_validation_count++;

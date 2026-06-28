@@ -1763,6 +1763,8 @@ osStatus_t osMessageQueuePut (osMessageQueueId_t mq_id, const void *msg_ptr, uin
     else {
       yield = pdFALSE;
 
+
+
       if (xQueueSendToBackFromISR (hQueue, msg_ptr, &yield) != pdTRUE) {
         stat = osErrorResource;
       } else {

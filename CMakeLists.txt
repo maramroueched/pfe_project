@@ -20,6 +20,7 @@ set(MCU_FLAGS
 add_compile_definitions(
     USE_HAL_DRIVER
     STM32F407xx
+    HAL_CAN_MODULE_ENABLED
 )
 
 # Include directories
@@ -70,6 +71,10 @@ include_directories(
     Protocol/Inc
     Drivers/Communication
     Services/svc_can_reader
+    Services/ECU_VSS/inc
+    Services/ECU_VSS/tasks/vss_task/inc
+    Services/ECU_ECS/inc
+    Services/ECU_ECS/tasks/ecs_sensor/inc
 )
 
 # Scheduler sources
@@ -85,6 +90,7 @@ set(SCHEDULER_SOURCES
 # Core source files
 set(CORE_SOURCES
     Core/Src/main.c
+    Core/Src/can.c
     Core/Src/dma.c
     Core/Src/freertos.c
     Core/Src/gpio.c
@@ -113,6 +119,7 @@ set(CORE_SOURCES
 # HAL Driver sources
 set(HAL_SOURCES
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.c
+    Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_can.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma_ex.c
@@ -169,6 +176,7 @@ set(DRIVER_SOURCES
     Drivers/BSP/Src/bsp_timer.c
     Drivers/BSP/Src/bsp_uart.c
     Drivers/BSP/Src/bsp_can.c
+    Drivers/BSP/Src/bsp_bme280.c
     Drivers/BSP/Src/ssd1306.c
     Drivers/Communication/can_gateway.c
 )
@@ -204,6 +212,14 @@ set(ECU_SOURCES
 
     # CAN board-level service
     Services/svc_can_reader/svc_can_reader.c
+
+    # VSS — Vehicle Speed Service
+    Services/ECU_VSS/src/ecu_vss.c
+    Services/ECU_VSS/tasks/vss_task/src/vss_task.c
+
+    # ECS — Environmental & Comfort System
+    Services/ECU_ECS/src/ecu_ecs.c
+    Services/ECU_ECS/tasks/ecs_sensor/src/ecs_sensor.c
 )
 
 # Combine all sources

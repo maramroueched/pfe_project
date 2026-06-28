@@ -47,6 +47,22 @@
 #define FAULT_CAN_RX_OVERFLOW       ((FAULT_DOMAIN_CAN << 8) | 0x03)
 #define FAULT_CAN_BUS_SILENT        ((FAULT_DOMAIN_CAN << 8) | 0x04)
 
+/* VSS domain */
+#define FAULT_DOMAIN_VSS    0x08
+
+/* VSS / vehicle speed sensor faults */
+#define FAULT_VSS_SENSOR_OPEN       ((FAULT_DOMAIN_VSS << 8) | 0x01)  /* Capteur ouvert (ADC < seuil bas)  */
+#define FAULT_VSS_SENSOR_SHORT      ((FAULT_DOMAIN_VSS << 8) | 0x02)  /* Court-circuit (ADC > seuil haut) */
+#define FAULT_VSS_JUMP_DETECTED     ((FAULT_DOMAIN_VSS << 8) | 0x03)  /* Variation > 30 km/h en 20 ms     */
+#define FAULT_VSS_TASK_CREATE_FAIL  ((FAULT_DOMAIN_VSS << 8) | 0x04)  /* Echec création tâche             */
+
+/* ECS domain — Environmental & Comfort System */
+#define FAULT_DOMAIN_ECS    0x09
+
+#define FAULT_ECS_SENSOR_TIMEOUT    ((FAULT_DOMAIN_ECS << 8) | 0x01)  /* Timeout I2C BME280               */
+#define FAULT_ECS_BME280_FAIL       ((FAULT_DOMAIN_ECS << 8) | 0x02)  /* BME280 absent ou init échouée      */
+#define FAULT_ECS_TASK_CREATE_FAIL  ((FAULT_DOMAIN_ECS << 8) | 0x03)  /* Echec création tâche             */
+
 typedef enum {
     FAULT_SEVERITY_INFO = 0,
     FAULT_SEVERITY_WARNING = 1,

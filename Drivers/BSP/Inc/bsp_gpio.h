@@ -132,4 +132,25 @@ uint16_t BSP_ACM_ADC_ReadPiezo(void);
 
 /* FLASH (SEAT profile storage) moved to bsp_flash.h. */
 
+/* =========================================================================
+ * VSS — Vehicle Speed Service hardware abstraction
+ * Potentiomètre sur PA5 (Vitesse_vehicule_Pin) → ADC1_IN5
+ * ====================================================================== */
+
+/**
+ * @brief Lit le canal ADC1_IN5 (potentiomètre vitesse, PA5) en mode polling.
+ * @note  ADC1 est partagé avec le SEAT DMA (PA0/PA1). Cette fonction
+ *        Utilise ADC2 (canal IN5/PA5) avec mutex pour éviter les conflits
+ *        avec BSP_ACM qui utilise aussi hadc2 (IN12/IN10).
+ *        Ne doit être appelée QUE depuis la tâche ECU_VSS (20 ms).
+ * @retval Valeur brute 12 bits [0-4095], ou 0xFFFF en cas d'erreur.
+ */
+uint16_t BSP_VSS_ADC_Read(void);
+
+/**
+ * @brief Crée le mutex de protection hadc2 (appeler avant osKernelStart).
+ *        À appeler dans App_Init, avant le démarrage du scheduler.
+ */
+void BSP_ADC2_MutexCreate(void);
+
 #endif /* BSP_GPIO_H */

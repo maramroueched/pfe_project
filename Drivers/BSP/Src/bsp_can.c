@@ -1,109 +1,121 @@
 /*
- * bsp_can.c — BSP CAN abstraction implementation (virtual-CAN transport)
+ * bsp_can.c — Implémentation BSP CAN1 (hardware bxCAN)
  *
- * See bsp_can.h for the layering rationale. This layer owns the RX queue and
- * the bus-activity / drop diagnostics. It performs NO decoding (that is the
- * can_gateway's job) and NEVER touches the DataBus (that is svc_can_reader's
- * job) — keeping the dependency direction strictly bottom-up.
+ * L'ISR HAL pousse les trames reçues dans une queue FreeRTOS ;
+ * svc_can_reader consomme la queue et délègue le décodage à can_gateway.
  */
 
 #include "bsp_can.h"
+#include "stm32f4xx_hal.h"
+#include "FreeRTOS.h"
+#include "cmsis_os2.h"
 #include <string.h>
 
-/* ============================================================
- * Private state
- * ============================================================ */
+static CAN_HandleTypeDef *s_hcan = NULL;
+static osMessageQueueId_t s_frame_queue = NULL;
+static volatile uint32_t s_last_activity_tick = 0u;
+static volatile uint32_t s_rx_count = 0u;
+static volatile uint32_t s_drop_count = 0u;
 
-static osMessageQueueId_t s_rx_queue          = NULL;
-static uint32_t           s_drop_count        = 0u;
-static uint32_t           s_last_activity_tick = 0u;
-
-/* ============================================================
- * Lifecycle
- * ============================================================ */
-
-int BSP_CAN_Init(void)
+HAL_StatusTypeDef BSP_CAN_Init(CAN_HandleTypeDef *hcan)
 {
-    s_drop_count         = 0u;
-    s_last_activity_tick = 0u;
+    if (hcan == NULL) {
+        return HAL_ERROR;
+    }
+    s_hcan = hcan;
 
-    if (s_rx_queue == NULL) {
-        s_rx_queue = osMessageQueueNew(BSP_CAN_RX_QUEUE_DEPTH,
-                                       sizeof(bsp_can_frame_t),
-                                       NULL);
+    s_frame_queue = osMessageQueueNew(BSP_CAN_QUEUE_DEPTH,
+                                      sizeof(bsp_can_frame_t),
+                                      NULL);
+    if (s_frame_queue == NULL) {
+        return HAL_ERROR;
     }
 
-    return (s_rx_queue != NULL) ? 0 : -1;
+    CAN_FilterTypeDef filter_config = {
+        .FilterIdHigh         = 0x0000u,
+        .FilterIdLow          = 0x0000u,
+        .FilterMaskIdHigh     = 0x0000u,
+        .FilterMaskIdLow      = 0x0000u,
+        .FilterFIFOAssignment = CAN_RX_FIFO0,
+        .FilterBank           = 0u,
+        .FilterMode           = CAN_FILTERMODE_IDMASK,
+        .FilterScale          = CAN_FILTERSCALE_32BIT,
+        .FilterActivation     = CAN_FILTER_ENABLE,
+        .SlaveStartFilterBank   = 14u,
+    };
+
+    if (HAL_CAN_ConfigFilter(s_hcan, &filter_config) != HAL_OK) {
+        return HAL_ERROR;
+    }
+
+    if (HAL_CAN_Start(s_hcan) != HAL_OK) {
+        return HAL_ERROR;
+    }
+
+    if (HAL_CAN_ActivateNotification(s_hcan,
+            CAN_IT_RX_FIFO0_MSG_PENDING |
+            CAN_IT_BUSOFF |
+            CAN_IT_ERROR) != HAL_OK) {
+        return HAL_ERROR;
+    }
+
+    return HAL_OK;
 }
 
 osMessageQueueId_t BSP_CAN_GetFrameQueue(void)
 {
-    return s_rx_queue;
+    return s_frame_queue;
 }
 
-/* ============================================================
- * RX path
- * ============================================================ */
-
-/* Shared enqueue helper. timeout == 0 keeps both task- and ISR-context callers
- * non-blocking (osMessageQueuePut from ISR requires a zero timeout). */
-static int can_enqueue(const bsp_can_frame_t *frame)
+uint32_t BSP_CAN_GetLastActivityTick(void)
 {
-    if (frame == NULL || s_rx_queue == NULL) {
-        return -1;
-    }
-
-    /* Stamp activity even when the queue is full: the bus is alive regardless
-     * of whether we had room to buffer the frame. */
-    s_last_activity_tick = (uint32_t)osKernelGetTickCount();
-
-    if (osMessageQueuePut(s_rx_queue, frame, 0u, 0u) != osOK) {
-        s_drop_count++;
-        return -1;
-    }
-
-    return 0;
+    return s_last_activity_tick;
 }
 
-int BSP_CAN_OnFrameReceived(const bsp_can_frame_t *frame)
+uint32_t BSP_CAN_GetRxCount(void)
 {
-    return can_enqueue(frame);
+    return s_rx_count;
 }
-
-int BSP_CAN_OnFrameReceivedFromISR(const bsp_can_frame_t *frame)
-{
-    /* osMessageQueuePut is ISR-safe when called with a zero timeout, which is
-     * exactly what can_enqueue() uses. */
-    return can_enqueue(frame);
-}
-
-/* ============================================================
- * TX path
- * ============================================================ */
-
-int BSP_CAN_Send(const bsp_can_frame_t *frame)
-{
-    if (frame == NULL || frame->dlc > BSP_CAN_MAX_DLC) {
-        return -1;
-    }
-
-    /* Virtual transport: nothing physical to drive. On real bxCAN this would
-     * build a CAN_TxHeaderTypeDef from `frame` and call HAL_CAN_AddTxMessage().
-     * Returning success keeps producers (e.g. a future ACM→bus gateway)
-     * decoupled from the transport implementation. */
-    return 0;
-}
-
-/* ============================================================
- * Diagnostics
- * ============================================================ */
 
 uint32_t BSP_CAN_GetDropCount(void)
 {
     return s_drop_count;
 }
 
-uint32_t BSP_CAN_GetLastActivityTick(void)
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
-    return s_last_activity_tick;
+    if (hcan->Instance != CAN1) {
+        return;
+    }
+
+    CAN_RxHeaderTypeDef rx_header;
+    uint8_t rx_data[8];
+
+    if (HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &rx_header, rx_data) != HAL_OK) {
+        return;
+    }
+
+    bsp_can_frame_t frame;
+    frame.id           = (rx_header.IDE == CAN_ID_EXT) ? rx_header.ExtId : rx_header.StdId;
+    frame.dlc          = (uint8_t)rx_header.DLC;
+    frame.is_extended  = (rx_header.IDE == CAN_ID_EXT);
+    frame.is_remote    = (rx_header.RTR == CAN_RTR_REMOTE);
+    frame.timestamp_ms = osKernelGetTickCount();
+
+    memcpy(frame.data, rx_data, frame.dlc);
+    if (frame.dlc < 8u) {
+        memset(&frame.data[frame.dlc], 0, 8u - frame.dlc);
+    }
+
+    s_last_activity_tick = frame.timestamp_ms;
+    s_rx_count++;
+
+    if (osMessageQueuePut(s_frame_queue, &frame, 0u, 0u) != osOK) {
+        s_drop_count++;
+    }
+}
+
+void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
+{
+    (void)hcan;
 }

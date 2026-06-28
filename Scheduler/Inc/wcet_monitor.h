@@ -22,6 +22,10 @@ typedef enum {
     TASK_SEAT_VCAN_RX,
     /* CAN board-level service */
     TASK_CAN_READER,
+    /* VSS — Vehicle Speed Service */
+    TASK_VSS,
+    /* ECS — Environmental & Comfort System */
+    TASK_ECS_SENSOR,
 #if defined(ENABLE_STRESS) && ENABLE_STRESS
     /* Synthetic CPU-load tasks (2nd experiment: overload) */
     TASK_LOAD_FUSION,

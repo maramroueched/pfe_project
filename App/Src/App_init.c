@@ -21,11 +21,22 @@ extern osStatus_t ecu_seat_start_tasks(void);
 #endif
 
 #if ENABLE_CAN
+#include "../../Core/Inc/can.h"
 #include "../../Drivers/BSP/Inc/bsp_can.h"
 #include "../../Services/svc_can_reader/svc_can_reader.h"
 #endif
 
+#if ENABLE_VSS
+#include "../../Services/ECU_VSS/inc/ecu_vss.h"
+extern osStatus_t ecu_vss_init(void);
+extern osStatus_t ecu_vss_start_tasks(void);
+#endif
 
+#if ENABLE_ECS
+#include "../../Services/ECU_ECS/inc/ecu_ecs.h"
+extern osStatus_t ecu_ecs_init(void);
+extern osStatus_t ecu_ecs_start_tasks(void);
+#endif
 
 #if ENABLE_FAULT_MANAGER
 #include "../../Fault/Inc/fault.h"
@@ -54,11 +65,11 @@ void App_Init(void) {
    *    Fault Manager is up (Fault_Report must not run before Fault_Init). */
   int bsp_status = BSP_GPIO_Init();
 
-  int can_bsp_status = 0;
+  HAL_StatusTypeDef can_bsp_status = HAL_OK;
 #if ENABLE_CAN
-  /* CAN transport (RX frame queue) must exist before svc_can_reader_init(). */
-  can_bsp_status = BSP_CAN_Init();
-  if (can_bsp_status != 0) {
+  /* CAN1 hardware RX queue — must exist before svc_can_reader_init(). */
+  can_bsp_status = BSP_CAN_Init(&hcan1);
+  if (can_bsp_status != HAL_OK) {
     LOG_DEBUG("[APP] BSP_CAN_Init failed\r\n");
   }
 #endif
@@ -71,7 +82,7 @@ void App_Init(void) {
   if (bsp_status != 0) {
     Fault_Report(FAULT_BCM_INIT_FAIL, FAULT_SEVERITY_CRITICAL);
   }
-  if (can_bsp_status != 0) {
+  if (can_bsp_status != HAL_OK) {
     Fault_Report(FAULT_CAN_INIT_FAILED, FAULT_SEVERITY_CRITICAL);
   }
 #endif
@@ -153,6 +164,29 @@ void App_Init(void) {
   }
 #endif
 
+#if ENABLE_VSS
+  BSP_ADC2_MutexCreate();   /* Mutex hadc2 partagé ACM+VSS — avant ecu_vss_init */
+  if (ecu_vss_init() != osOK) {
+    LOG_DEBUG("[APP] ecu_vss_init failed\r\n");
+#if ENABLE_FAULT_MANAGER
+    Fault_Report(FAULT_VSS_TASK_CREATE_FAIL, FAULT_SEVERITY_CRITICAL);
+#endif
+  } else {
+    LOG_DEBUG("[APP] ecu_vss_init ok\r\n");
+  }
+#endif
+
+#if ENABLE_ECS
+  if (ecu_ecs_init() != osOK) {
+    LOG_DEBUG("[APP] ecu_ecs_init failed\r\n");
+#if ENABLE_FAULT_MANAGER
+    Fault_Report(FAULT_ECS_TASK_CREATE_FAIL, FAULT_SEVERITY_CRITICAL);
+#endif
+  } else {
+    LOG_DEBUG("[APP] ecu_ecs_init ok\r\n");
+  }
+#endif
+
 
 }
 
@@ -191,7 +225,21 @@ void App_Start(void) {
     }
 #endif
 
+#if ENABLE_VSS
+    if (ecu_vss_start_tasks() != osOK) {
+      LOG_DEBUG("[APP] ecu_vss_start_tasks failed\r\n");
+    } else {
+      LOG_DEBUG("[APP] ecu_vss_start_tasks ok\r\n");
+    }
+#endif
 
+#if ENABLE_ECS
+    if (ecu_ecs_start_tasks() != osOK) {
+      LOG_DEBUG("[APP] ecu_ecs_start_tasks failed\r\n");
+    } else {
+      LOG_DEBUG("[APP] ecu_ecs_start_tasks ok\r\n");
+    }
+#endif
 
 #if defined(ENABLE_STRESS) && ENABLE_STRESS
     /* Synthetic CPU-load tasks — created before Scheduler_Start so they are

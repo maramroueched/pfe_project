@@ -10,6 +10,7 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "adc.h"
+#include "can.h"
 #include "dma.h"
 #include "i2c.h"
 #include "tim.h"
@@ -88,10 +89,10 @@ int main(void)
   MX_TIM3_Init();
   MX_USART2_UART_Init();
   MX_ADC1_Init();
-  // DEFERRED: I2C1 init moved to task runtime to avoid kernel deadlock
-  // MX_I2C1_Init();
+  MX_I2C1_Init();
   MX_I2C2_Init();
   MX_ADC2_Init();
+  MX_CAN1_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -103,9 +104,9 @@ int main(void)
   MX_FREERTOS_Init();
 
   /* Start scheduler */
-  printf("[MAIN] About to call osKernelStart()...\r\n");
   osKernelStart();
-  printf("[MAIN] ERROR: osKernelStart() returned! This should never happen!\r\n");
+
+  /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */

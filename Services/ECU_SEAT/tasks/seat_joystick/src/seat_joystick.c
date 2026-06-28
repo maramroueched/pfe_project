@@ -213,7 +213,9 @@ void seat_joystick_task(void *argument)
     LOG_DEBUG("[SEAT_JOY_TASK] Init complete, entering loop\r\n");
 
     for (;;) {
-        WCET_START(TASK_SEAT_JOYSTICK);
+
+
+    	WCET_START(TASK_SEAT_JOYSTICK);
 
         /* ── 1. Joystick Control (Manual Mode) ── */
         if (g_seat.mode == SEAT_MODE_MANUAL) {

@@ -2,79 +2,56 @@
 #define CAN_GATEWAY_H
 
 /*
- * can_gateway.h — CAN signal gateway (COM layer)
+ * can_gateway.h — Décodage des trames CAN véhicule
  *
- * Layering (see bsp_can.h):
- *   bsp_can (raw frames)  →  can_gateway (THIS, decode)  →  svc_can_reader (DataBus)
- *
- * Responsibility:
- *   - Map raw CAN frames (bsp_can_frame_t) onto typed application PDUs.
- *   - Cache the latest decoded value of each known message.
- *   - Keep reception statistics (totals, unknown IDs).
- *
- * What this layer does NOT do:
- *   - Touch the hardware / RX queue → that is bsp_can.
- *   - Write to the DataBus → that is svc_can_reader (a driver must not depend
- *     on a middleware; doing so would invert the layer hierarchy).
+ * BSP_CAN (frames brutes) → can_gateway (signaux décodés) → svc_can_reader (DataBus)
  */
 
-#include <stdint.h>
 #include "bsp_can.h"
+#include <stdint.h>
+#include <stdbool.h>
 
-/* ============================================================
- * CAN message identifiers (vehicle-bus database)
- * ============================================================ */
-#define CAN_ID_VEHICLE_SPEED   0x100u   /* 1 message: speed                       */
-#define CAN_ID_ENGINE_DATA     0x110u   /* 1 message: rpm + coolant temperature   */
-#define CAN_ID_BRAKE_STATUS    0x120u   /* 1 message: brake pedal status          */
+#define CAN_ID_OBD_REQUEST          0x7DFu
+#define CAN_ID_OBD_RESPONSE_BASE    0x7E8u
 
-/* ============================================================
- * Decoded application PDUs
- * ============================================================ */
+#define CAN_ID_VEHICLE_SPEED          0x0B0u
+#define CAN_ID_ENGINE_DATA            0x130u
+#define CAN_ID_BRAKE_STATUS           0x0D0u
+#define CAN_ID_DOORS_WINDOWS          0x220u
+#define CAN_ID_LIGHTS_STATUS          0x260u
+#define CAN_ID_STEERING_ANGLE         0x0C0u
+#define CAN_ID_ACCELERATOR            0x120u
 
 typedef struct {
-    uint16_t speed_kmh;     /* Vehicle speed, km/h */
+    uint16_t speed_kmh;
+    bool     data_valid;
 } can_vehicle_speed_t;
 
 typedef struct {
-    uint16_t rpm;           /* Engine speed, rev/min       */
-    int8_t   coolant_temp_c;/* Coolant temperature, °C     */
+    uint16_t rpm;
+    int8_t   coolant_temp_c;
+    bool     engine_running;
+    bool     data_valid;
 } can_engine_data_t;
 
 typedef struct {
-    uint8_t brake_pressed;  /* 0 = released, 1 = pressed */
+    bool     brake_pressed;
+    uint8_t  brake_pressure;
+    bool     data_valid;
 } can_brake_status_t;
 
-/* ============================================================
- * Gateway statistics
- * ============================================================ */
-
 typedef struct {
-    uint32_t frames_total;   /* Frames passed to CAN_Gateway_ProcessFrame() */
-    uint32_t frames_decoded; /* Frames matched to a known ID                */
-    uint32_t frames_unknown; /* Frames with no matching ID                  */
-    uint32_t last_seen_id;   /* Identifier of the most recent frame         */
+    uint32_t frames_processed;
+    uint32_t frames_unknown;
+    uint32_t decode_errors;
+    uint32_t last_seen_id;
 } can_gateway_stats_t;
 
-/* ============================================================
- * API
- * ============================================================ */
-
-/** Reset all cached PDUs and statistics. Call once before processing. */
 void CAN_Gateway_Init(void);
-
-/**
- * @brief Decode one raw frame and update the matching cached PDU.
- * @param frame Raw frame from bsp_can. Ignored if NULL.
- */
 void CAN_Gateway_ProcessFrame(const bsp_can_frame_t *frame);
-
-/* Getters — return the latest decoded value (zero-initialised until seen). */
+can_gateway_stats_t CAN_Gateway_GetStats(void);
 can_vehicle_speed_t CAN_Gateway_GetVehicleSpeed(void);
 can_engine_data_t   CAN_Gateway_GetEngineData(void);
 can_brake_status_t  CAN_Gateway_GetBrakeStatus(void);
-
-/** Snapshot of the gateway statistics. */
-can_gateway_stats_t CAN_Gateway_GetStats(void);
 
 #endif /* CAN_GATEWAY_H */

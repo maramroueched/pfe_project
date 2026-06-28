@@ -12,6 +12,29 @@
 #include "adc.h"    /* hadc1 — SEAT ADC DMA   */
 #include "i2c.h"    /* hi2c1, hi2c2 — ACM I2C  */
 #include <stdio.h>
+#include "cmsis_os.h" /* osMutex — protection hadc2 partagé ACM+VSS */
+
+/* ── Mutex de protection hadc2 ─────────────────────────────────────────────
+ * hadc2 est partagé entre BSP_ACM (canaux IN12/IN10) et BSP_VSS (IN5).
+ * Sans protection, la reconfiguration concurrente du canal ADC corrompt
+ * les lectures et peut bloquer HAL_ADC_PollForConversion → IWDG reset.    */
+static osMutexId_t s_hadc2_mutex = NULL;
+
+void BSP_ADC2_MutexCreate(void)
+{
+    if (s_hadc2_mutex == NULL) {
+        s_hadc2_mutex = osMutexNew(NULL);
+    }
+    /* Pré-configurer hadc2 sur IN5 (PA5/Vehicule_Speed) dès l'init.
+     * CubeMX laisse hadc2 sur IN10 après MX_ADC2_Init() — la première
+     * lecture VSS lirait IN10 au lieu de IN5 sans cette correction. */
+    extern ADC_HandleTypeDef hadc2;
+    ADC_ChannelConfTypeDef cfg = {0};
+    cfg.Channel      = ADC_CHANNEL_5;
+    cfg.Rank         = 1u;
+    cfg.SamplingTime = ADC_SAMPLETIME_84CYCLES;
+    HAL_ADC_ConfigChannel(&hadc2, &cfg);
+}
 
 /* ============================================================
  * Fonctions GPIO communes
@@ -541,11 +564,20 @@ uint16_t BSP_ACM_ADC_ReadFSR(void)
     uint32_t sum = 0u;
     uint32_t ok_count = 0;
 
+    /* Acquérir le mutex hadc2 partagé avec VSS
+     * Timeout court (3 ms) pour ne pas retarder le check-in watchdog. */
+    if (s_hadc2_mutex != NULL) {
+        if (osMutexAcquire(s_hadc2_mutex, 3u) != osOK) {
+            return 0u;  /* VSS occupe l'ADC2 — manquer une lecture FSR est safe */
+        }
+    }
+
     cfg.Channel      = ADC_CHANNEL_12;
     cfg.Rank         = 1u;
     cfg.SamplingTime = ADC_SAMPLETIME_84CYCLES;
-    
+
     if (HAL_ADC_ConfigChannel(&hadc2, &cfg) != HAL_OK) {
+        if (s_hadc2_mutex != NULL) osMutexRelease(s_hadc2_mutex);
         return 0u;
     }
     HAL_Delay(2u);
@@ -560,6 +592,8 @@ uint16_t BSP_ACM_ADC_ReadFSR(void)
         }
     }
 
+    if (s_hadc2_mutex != NULL) osMutexRelease(s_hadc2_mutex);
+
     if (ok_count == 0u) return 0u;
     return (uint16_t)(sum / ok_count);
 }
@@ -569,11 +603,19 @@ uint16_t BSP_ACM_ADC_ReadPiezo(void)
     ADC_ChannelConfTypeDef cfg = {0};
     uint16_t val = 0u;
 
+    /* Acquérir le mutex hadc2 partagé avec VSS */
+    if (s_hadc2_mutex != NULL) {
+        if (osMutexAcquire(s_hadc2_mutex, 20u) != osOK) {
+            return 0u;
+        }
+    }
+
     cfg.Channel      = ADC_CHANNEL_10;
     cfg.Rank         = 1u;
     cfg.SamplingTime = ADC_SAMPLETIME_84CYCLES;
-    
+
     if (HAL_ADC_ConfigChannel(&hadc2, &cfg) != HAL_OK) {
+        if (s_hadc2_mutex != NULL) osMutexRelease(s_hadc2_mutex);
         return 0u;
     }
 
@@ -586,7 +628,56 @@ uint16_t BSP_ACM_ADC_ReadPiezo(void)
         }
         HAL_ADC_Stop(&hadc2);
     }
+
+    if (s_hadc2_mutex != NULL) osMutexRelease(s_hadc2_mutex);
     return val;
 }
 
 /* FLASH (SEAT profile storage) moved to bsp_flash.c — see bsp_flash.h. */
+
+/* ============================================================
+ * VSS — Vehicle Speed Service (potentiomètre PA5 / ADC2_IN5)
+ * ============================================================
+ * PA5 est sur ADC1_IN5 ET ADC2_IN5. On utilise ADC2 (dédié polling).
+ * hadc2 est partagé avec ACM (IN12, IN10) → mutex obligatoire.
+ * ============================================================ */
+
+/**
+ * @brief Lit le potentiomètre vitesse via ADC2 canal IN5 (PA5).
+ *        Acquiert le mutex hadc2 avant de reconfigurer le canal.
+ * @retval Valeur ADC 12 bits [0-4095], ou 0xFFFF si erreur/timeout mutex.
+ */
+uint16_t BSP_VSS_ADC_Read(void)
+{
+    extern ADC_HandleTypeDef hadc2;
+
+    ADC_ChannelConfTypeDef cfg = {0};
+    uint16_t val = 0xFFFFu;
+
+    /* Acquérir le mutex hadc2 (timeout 5 ms — ne pas bloquer VSS trop longtemps) */
+    if (s_hadc2_mutex != NULL) {
+        if (osMutexAcquire(s_hadc2_mutex, 5u) != osOK) {
+            return 0xFFFFu;  /* ACM en cours — retourner erreur, valeur prev gardée */
+        }
+    }
+
+    /* Configurer IN5 (PA5) sur ADC2 */
+    cfg.Channel      = ADC_CHANNEL_5;
+    cfg.Rank         = 1u;
+    cfg.SamplingTime = ADC_SAMPLETIME_84CYCLES;
+    HAL_ADC_ConfigChannel(&hadc2, &cfg);
+
+    /* Conversion one-shot */
+    if (HAL_ADC_Start(&hadc2) == HAL_OK) {
+        if (HAL_ADC_PollForConversion(&hadc2, 10u) == HAL_OK) {
+            val = (uint16_t)HAL_ADC_GetValue(&hadc2);
+        }
+        HAL_ADC_Stop(&hadc2);
+    }
+
+    if (s_hadc2_mutex != NULL) {
+        osMutexRelease(s_hadc2_mutex);
+    }
+
+    return val;
+}
